@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Radar chart cheat sheet</title>
+<style>
+  @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 400; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 600; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-600-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 700; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2); }
+  :root { --bg: #0f1f38; --panel: #142847; --line: rgba(139,151,176,.28); --fg: #e8ecf4; --dim: #aab4c8; --muted: #8b97b0; --accent: #ff4d00; --good: #4fd68a; --bad: #ff6b6b; }
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.45 "Schibsted Grotesk", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 8.5in; min-height: 11in; padding: .5in .55in .45in; display: flex; flex-direction: column; gap: 16px;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: -1px -1px; background-color: var(--bg); }
+  .sheet { background-image: linear-gradient(rgba(139,151,176,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(139,151,176,.06) 1px, transparent 1px); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+  .eyebrow { font: 700 11px "JetBrains Mono", monospace; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font: 700 30px/1.1 "JetBrains Mono", monospace; margin: 4px 0 0; }
+  .brand { font: 400 13px "JetBrains Mono", monospace; color: var(--dim); }
+  .brand b { color: var(--accent); }
+  .def { font-size: 15px; margin: 0; color: var(--fg); }
+  .def strong { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: rgba(20,40,71,.92); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  h2 { font: 700 13px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin: 0 0 8px; }
+  ol, ul { margin: 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  li strong { color: var(--fg); }
+  .anatomy { display: grid; grid-template-columns: 210px 1fr; gap: 10px; align-items: center; }
+  .anatomy svg { width: 210px; height: auto; }
+  .anatomy ol { font-size: 12px; color: var(--dim); }
+  .anatomy ol strong { color: var(--fg); }
+  .check li { list-style: none; position: relative; padding-left: 4px; }
+  .check { padding-left: 18px; }
+  .check li::before { content: ""; position: absolute; left: -16px; top: 4px; width: 10px; height: 10px; border: 1.5px solid var(--accent); border-radius: 2px; }
+  .dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .do h3, .dont h3 { font: 700 12px "JetBrains Mono", monospace; margin: 0 0 4px; }
+  .do h3 { color: var(--good); } .dont h3 { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 11px "JetBrains Mono", monospace; color: var(--muted); text-transform: uppercase; }
+  td:last-child { color: var(--fg); font-weight: 600; }
+  .warn { border-color: rgba(255,77,0,.6); }
+  .warn p { margin: 0; }
+  footer { margin-top: auto; display: flex; justify-content: space-between; font: 400 11px "JetBrains Mono", monospace; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  footer b { color: var(--fg); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div>
+      <div class="eyebrow">Chart by Chart · Cheat sheet 02</div>
+      <h1>Radar charts</h1>
+    </div>
+    <div class="brand">(jdegbau) <b>⇒</b> {}</div>
+  </header>
+
+  <p class="def">A radar chart (spider chart) shows <strong>a profile</strong>: one to three items scored on five to eight measures that share one scale. Each measure is a spoke; each item's scores join into a shape.</p>
+
+  <div class="card">
+    <h2>Anatomy</h2>
+    <div class="anatomy">
+      <svg viewBox="90 30 300 330" role="img" aria-label="Radar chart anatomy">
+        <g fill="none" stroke="#8b97b0" stroke-opacity=".4" stroke-width="1.2">
+          <polygon points="240,157.5 268.1,173.8 268.1,206.2 240,222.5 211.9,206.2 211.9,173.8"/>
+          <polygon points="240,125 296.3,157.5 296.3,222.5 240,255 183.7,222.5 183.7,157.5"/>
+          <polygon points="240,92.5 324.4,141.2 324.4,238.8 240,287.5 155.6,238.8 155.6,141.2"/>
+          <polygon points="240,60 352.6,125 352.6,255 240,320 127.4,255 127.4,125" stroke-opacity=".75"/>
+          <path d="M240 190V60M240 190l112.6-65M240 190l112.6 65M240 190v130M240 190l-112.6 65M240 190l-112.6-65"/>
+        </g>
+        <polygon points="240,125 341.3,131.5 341.3,248.5 240,242 183.7,222.5 149.9,138" fill="none" stroke="#8b97b0" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <polygon points="240,73 296.3,157.5 318.8,235.5 240,307 161.2,235.5 149.9,138" fill="#ff4d00" fill-opacity=".2" stroke="#ff4d00" stroke-width="3" stroke-linejoin="round"/>
+        <g font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#0f1f38">
+          <circle cx="240" cy="44" r="11" fill="#ff4d00"/><text x="240" y="49" text-anchor="middle">1</text>
+          <circle cx="370" cy="112" r="11" fill="#ff4d00"/><text x="370" y="117" text-anchor="middle">2</text>
+          <circle cx="296" cy="140" r="11" fill="#e8ecf4"/><text x="296" y="145" text-anchor="middle">3</text>
+          <circle cx="318.8" cy="235.5" r="11" fill="#e8ecf4"/><text x="318.8" y="240.5" text-anchor="middle">4</text>
+          <circle cx="200" cy="200" r="11" fill="#e8ecf4"/><text x="200" y="205" text-anchor="middle">5</text>
+        </g>
+      </svg>
+      <ol>
+        <li><strong>Spoke (axis):</strong> one per measure, all on the same scale, 0 at the center.</li>
+        <li><strong>Axis label:</strong> names the measure. Keep it short.</li>
+        <li><strong>Gridlines:</strong> rings at equal steps of the scale.</li>
+        <li><strong>Data point:</strong> an item's score on one measure.</li>
+        <li><strong>Shape:</strong> the points joined up, the item's profile. Main item in orange, comparison in dashed grey.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>How to read it</h2>
+      <ol>
+        <li><strong>Check the scale.</strong> Is the center 0? What's the outer ring?</li>
+        <li><strong>Read spoke by spoke.</strong> Compare the points on each measure.</li>
+        <li><strong>Find ties and gaps.</strong> Touching shapes are equal; the widest gap is the clearest difference.</li>
+        <li><strong>Describe the profile.</strong> Where does each shape stretch? Never judge by area.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Design checklist</h2>
+      <ul class="check">
+        <li>Same scale on every spoke, 0 at the center</li>
+        <li>Higher means better on every spoke</li>
+        <li>5 to 8 spokes, 1 to 3 items</li>
+        <li>Related measures side by side, same order on every chart</li>
+        <li>One strong color for the item that matters, grey for the rest</li>
+        <li>Light, see-through fills</li>
+        <li>Title states the takeaway; data table available</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card warn">
+    <h2>Two built-in flaws</h2>
+    <p><strong>Area exaggerates.</strong> Area grows with the square of the scores: in the example, a 12.5% higher total covers 27% more area. <strong>Axis order changes the shape.</strong> Reordering the same scores changed one shape's area by 15%. Group related measures and keep one order.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Do and don't</h2>
+      <div class="dodont">
+        <div class="do"><h3>✓ Do</h3><ul><li>Compare profiles and trade-offs</li><li>Normalize to one scale first</li><li>Flip "lower is better" measures</li><li>Use small multiples for many items</li></ul></div>
+        <div class="dont"><h3>✕ Don't</h3><ul><li>Start the scale above 0</li><li>Overlap solid fills</li><li>Mix units on the spokes</li><li>Read area as a score</li></ul></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Use instead</h2>
+      <table>
+        <tr><th>If you need</th><th>Use</th></tr>
+        <tr><td>Exact values</td><td>Grouped bars or dot plot</td></tr>
+        <tr><td>4+ items</td><td>Small multiples or heatmap</td></tr>
+        <tr><td>Different units</td><td>Parallel coordinates</td></tr>
+        <tr><td>Change over time</td><td>Line chart</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <footer><span>Full guide, live examples and dataset: <b>jdegbau.com/blog/radar-chart/</b></span><span>Next: treemaps</span></footer>
+</main>
+</body>
+</html>

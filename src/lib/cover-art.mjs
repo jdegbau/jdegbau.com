@@ -55,6 +55,7 @@ export const KIND_USES = {
   slope: 'before/after for many items: rankings, positions',
   dumbbell: 'gaps: current vs. target, you vs. competitor',
   histogram: 'distributions: word counts, load times, positions',
+  radar: 'profiles: one item scored on several measures, against another',
 };
 
 export const KINDS = Object.keys(KIND_USES);
@@ -482,7 +483,47 @@ function histogram(rand, id, data) {
     <line x1="${P.x - 20}" x2="${P.x + P.w + 20}" y1="${P.y + P.h}" y2="${P.y + P.h}" stroke="${C.muted}" stroke-opacity=".6" stroke-width="3"/>`;
 }
 
-const DRAW = { trend, compare, search, hierarchy, code, measure, flow, part, scatter, funnel, heatmap, slope, dumbbell, histogram };
+function radar(rand, id, data) {
+  // A profile on 3 to 8 spokes: a grey comparison shape behind one orange shape.
+  // Real scores keep their proportions: scaled to the scale's top (10, 100…), not min–max.
+  const top = data ? 10 ** Math.ceil(Math.log10(Math.max(...data) || 1)) : 1;
+  const values = data ? data.slice(0, 8).map((v) => Math.min(0.95, Math.max(0.2, (v / top) * 0.95))) : null;
+  const n = values ? Math.max(3, values.length) : 6;
+  const main = values ?? Array.from({ length: n }, () => range(rand, 0.35, 0.95));
+  // With real scores, the grey shape is their average (a reference ring), so nothing is made up.
+  const mean = main.reduce((a, b) => a + b, 0) / n;
+  const other = values
+    ? main.map(() => mean)
+    : main.map((v) => Math.min(0.95, Math.max(0.25, 1.2 - v + range(rand, -0.12, 0.12))));
+  const cx = P.x + P.w / 2;
+  const cy = P.y + P.h / 2 + 6;
+  const r = 215;
+  const pt = (i, v) => {
+    const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+    return [cx + Math.cos(a) * r * v, cy + Math.sin(a) * r * v];
+  };
+  const poly = (vals) => vals.map((v, i) => pt(i, v).map(r1).join(' ')).join(' ');
+  const rings = [0.25, 0.5, 0.75, 1]
+    .map((f) => `<polygon points="${poly(Array(n).fill(f))}" fill="none" stroke="${C.ink}" stroke-opacity="${f === 1 ? 0.8 : 0.45}" stroke-width="2"${f === 1 ? '' : ' stroke-dasharray="2 10"'}/>`)
+    .join('');
+  const spokes = Array.from({ length: n }, (_, i) => {
+    const [x, y] = pt(i, 1);
+    return `<line x1="${cx}" y1="${r1(cy)}" x2="${r1(x)}" y2="${r1(y)}" stroke="${C.ink}" stroke-opacity=".6" stroke-width="2"/>`;
+  }).join('');
+  const hi = main.indexOf(Math.max(...main));
+  const [hx, hy] = pt(hi, main[hi]);
+  const dots = main.map((v, i) => {
+    const [x, y] = pt(i, v);
+    return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${i === hi ? 13 : 8}" fill="${C.accent}"/>`;
+  }).join('');
+  return `${glow(id, hx, hy, 170)}${rings}${spokes}
+    <polygon points="${poly(other)}" fill="${C.muted}" fill-opacity=".14" stroke="${C.muted}" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="${poly(main)}" fill="${C.accent}" fill-opacity=".22" stroke="${C.accent}" stroke-width="7" stroke-linejoin="round"/>
+    ${dots}
+    <circle cx="${r1(hx)}" cy="${r1(hy)}" r="26" fill="${C.accent}" fill-opacity=".22"/>`;
+}
+
+const DRAW = { trend, compare, search, hierarchy, code, measure, flow, part, scatter, funnel, heatmap, slope, dumbbell, histogram, radar };
 
 // Where the story sits, so a narrow crop keeps it in view.
 const FOCUS = { trend: 'xMaxYMid', scatter: 'xMaxYMid', search: 'xMinYMid', code: 'xMinYMid', slope: 'xMaxYMid' };
@@ -552,7 +593,7 @@ export function assignCovers(posts) {
  *   seed   — usually the post slug; same seed, same picture.
  *   cover  — a scene object (see cover-scenes.mjs) or a chart kind.
  *   kind, data — shorthand for a chart cover: one of KINDS, and real
- *           numbers from the post (trend, compare, funnel, histogram).
+ *           numbers from the post (trend, compare, funnel, histogram, radar).
  *   title  — accessible name; omit for a decorative cover.
  *   aspect — width/height of the box the cover fills, when narrower than 16:9.
  *   mode   — `extend` (default) grows the canvas taller so the whole picture

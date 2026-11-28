@@ -63,6 +63,13 @@ Setting `updated` shows "Updated …" on the post and feeds `dateModified`, `art
 
 Each post gets generated cover art in the brand's chart style: a scene (a browser, a search, a code editor, a timeline, a document, a checklist, or a chart) filled with details from the post, such as the URL parameter or code line it explains. See "Post covers" in `src/components/README.md` for how to pick and fill one, and run `npm run covers -- <slug>` to preview it. Posts without `cover` get their topic's default. `/components/` shows every cover in use. Blog cards show it, and so does the post's 1200×630 social share card (`/assets/img/og/<slug>.png`), generated at build time by `src/lib/og-cards.mjs`. The generated share images are git-ignored.
 
+Posts in the Chart by Chart series also ship a cheat sheet and a LinkedIn carousel, each written as one HTML file and rendered with the machine's Playwright:
+
+```sh
+node scripts/render-cheat-sheet.mjs radar-chart   # scripts/cheat-sheets/radar-chart.html → public/assets/downloads/radar-chart-cheat-sheet.pdf + .png
+node scripts/render-carousel.mjs radar-chart      # scripts/carousels/radar-chart.html → cover-previews/radar-chart-carousel.pdf (not committed)
+```
+
 ## Notes
 
 - Static assets are served from `public/assets/`.
