@@ -70,6 +70,15 @@ node scripts/render-cheat-sheet.mjs radar-chart   # scripts/cheat-sheets/radar-c
 node scripts/render-carousel.mjs radar-chart      # scripts/carousels/radar-chart.html → cover-previews/radar-chart-carousel.pdf (not committed)
 ```
 
+Each episode's video is scripted in a Claude Doc ("Episode: …"), copied into `scripts/video/episodes/<name>.json` (same scenes, settings, shorts and datasets), and rendered with Playwright and ffmpeg. The player (`scripts/video/player.html`) draws every frame as a function of time, in 16:9 or 9:16, and `scripts/video/music.mjs` generates the music bed and transition sounds from the episode's seed:
+
+```sh
+node scripts/video/render.mjs radar-chart              # long-form + every short + thumbnail + chapters.txt → video-out/radar-chart/ (not committed)
+node scripts/video/render.mjs radar-chart --only main  # or a short's slug
+```
+
+To preview while editing, serve the repo root (`python3 -m http.server`) and open `/scripts/video/player.html?episode=radar-chart&play=1` (add `&format=9x16` for vertical).
+
 ## Notes
 
 - Static assets are served from `public/assets/`.

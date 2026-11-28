@@ -1,0 +1,55 @@
+{
+  "slug": "radar-charts-explained",
+  "title": "Radar charts, explained",
+  "doc": "https://claude.ai/artifact/XQmFehmS82Na6EYXLTYStx",
+  "postUrl": "jdegbau.com/blog/radar-chart/",
+  "music": { "mood": "curious", "seed": 11 },
+  "transitionSounds": true,
+  "datasets": {
+    "laptops": {
+      "axes": ["Battery life", "Performance", "Display", "Portability", "Value", "Build quality"],
+      "series": { "Ultralight": [9, 5, 7, 9, 7, 8], "Workstation": [5, 9, 9, 4, 5, 8] }
+    },
+    "laptops-reordered": {
+      "axes": ["Battery life", "Performance", "Value", "Display", "Portability", "Build quality"],
+      "series": { "Ultralight": [9, 5, 7, 7, 9, 8], "Workstation": [5, 9, 5, 9, 4, 8] }
+    },
+    "laptops-messy": {
+      "axes": ["Battery life", "Performance", "Display", "Portability", "Value", "Build quality"],
+      "series": {
+        "Ultralight": [9, 5, 7, 9, 7, 8],
+        "Workstation": [5, 9, 9, 4, 5, 8],
+        "Budget": [7, 4, 5, 7, 10, 5],
+        "Gaming": [3, 10, 8, 3, 4, 7],
+        "2-in-1": [8, 5, 6, 8, 6, 6]
+      },
+      "min": 4,
+      "messy": true
+    }
+  },
+  "scenes": [
+    { "id": "open", "type": "title", "title": "Radar charts, explained", "lines": ["What they are, how to **read** one, and when they mislead."] },
+    { "id": "what", "type": "definition", "term": "Radar chart", "chapter": "What it is", "lines": ["One spoke per measure. Each item's scores join into a **shape**."] },
+    { "id": "why", "type": "statement", "title": "why use one", "chapter": "Why and when to use it", "lines": ["A table lists the scores. A radar shows the **profile**."] },
+    { "id": "when", "type": "list", "title": "Use one for…", "style": "checks", "items": ["1 to 3 items on **5 to 8 measures**", "Measures that share **one scale**", "Strengths, weaknesses and **trade-offs**"] },
+    { "id": "example", "type": "chart", "title": "Example: two laptops, six measures", "data": "laptops", "highlight": "Ultralight", "chapter": "Example and how to read it", "lines": ["Example data: two laptops scored 0 to 10 (higher is better)."] },
+    { "id": "read", "type": "walkthrough", "title": "How to read it", "data": "laptops", "highlight": "Ultralight", "steps": [
+      { "target": "scale", "text": "Check the scale first: **0** at the center, 10 at the edge." },
+      { "target": "Battery life", "text": "Read spoke by spoke: battery is **9 vs 5**." },
+      { "target": "Build quality", "text": "Where shapes touch, they tie: both score **8**." },
+      { "target": "profile", "text": "One is built for **travel**, the other for a desk." }
+    ] },
+    { "id": "order", "type": "beforeafter", "title": "Axis order changes the shape", "before": "laptops", "data": "laptops-reordered", "highlight": "Ultralight", "chapter": "Why axis order matters", "lines": ["Same scores, axes in a different order.", "A different shape. **Group** related measures and keep one order."] },
+    { "id": "area", "type": "statement", "title": "don't compare areas", "chapter": "Why area misleads", "lines": ["A 12.5% higher total covers **27% more** area."] },
+    { "id": "makeover", "type": "beforeafter", "title": "The most common mistake", "before": "laptops-messy", "data": "laptops", "highlight": "Ultralight", "chapter": "Common mistakes", "lines": ["Five laptops, five colours, a scale that starts at 4.", "Two items, one colour for the one that **matters**."] },
+    { "id": "mistakes", "type": "list", "title": "Also avoid", "style": "mistakes", "items": ["A scale that doesn't start at zero", "Spokes where lower is better", "Solid fills stacked on top of each other"] },
+    { "id": "avoid", "type": "list", "title": "When not to use one", "style": "mistakes", "duration": 11, "chapter": "When not to use it", "items": ["**Exact values matter.** Use a bar chart.", "**Units differ.** Use parallel coordinates.", "**More than 3 items.** Use small multiples."] },
+    { "id": "recap", "type": "list", "title": "Recap", "style": "checks", "chapter": "Recap", "items": ["A radar shows a **profile**.", "One scale, **0** at the center.", "Read it **spoke by spoke**, never by area.", "**Axis order** changes the shape."] },
+    { "id": "end", "type": "end", "title": "Get the full guide + free cheat sheet", "url": "jdegbau.com/blog/radar-chart/", "lines": ["Next in the series: treemaps"] }
+  ],
+  "shorts": [
+    { "slug": "stop-doing-this", "title": "Stop doing this", "scenes": ["makeover", "mistakes"] },
+    { "slug": "radar-in-30-seconds", "title": "Radar in 30 seconds", "scenes": ["what", "read"] },
+    { "slug": "myth-vs-fact", "title": "Myth vs fact: same data, different shape", "scenes": ["order", "area"] }
+  ]
+}

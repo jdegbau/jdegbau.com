@@ -30,3 +30,6 @@ _posts/.obsidian/plugins/templater-obsidian/styles.css
 !.env.example
 public/assets/img/og/
 cover-previews/
+
+# Rendered Chart by Chart videos (scripts/video/render.mjs)
+video-out/

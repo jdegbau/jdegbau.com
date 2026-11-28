@@ -6,6 +6,7 @@
 <style>
   @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2); }
   @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2); }
   @font-face { font-family: "Schibsted Grotesk"; font-weight: 400; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2); }
   @font-face { font-family: "Schibsted Grotesk"; font-weight: 600; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-600-normal.woff2); }
   @font-face { font-family: "Schibsted Grotesk"; font-weight: 700; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2); }
@@ -48,6 +49,9 @@
   .warn p { margin: 0; }
   footer { margin-top: auto; display: flex; justify-content: space-between; font: 400 11px "JetBrains Mono", monospace; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
   footer b { color: var(--fg); }
+  .jdb-logo { font-family: "JetBrains Mono", monospace; font-weight: 500; font-variant-ligatures: contextual; white-space: nowrap; }
+  .jdb-logo em, .jdb-logo b, .jdb-logo i { font-style: normal; font-weight: 500; }
+  .jdb-logo em { color: #33547e; } .jdb-logo b { color: #e8ecf4; } .jdb-logo i { color: #ff7a3d; margin-inline: .15em; }
 </style>
 </head>
 <body>
@@ -57,7 +61,7 @@
       <div class="eyebrow">Chart by Chart · Cheat sheet 02</div>
       <h1>Radar charts</h1>
     </div>
-    <div class="brand">(jdegbau) <b>⇒</b> {}</div>
+    <div class="brand"><span class="jdb-logo"><em>(</em><b>jdegbau</b><em>)</em><i>=&gt;</i><em>{</em><em>}</em></span></div>
   </header>
 
   <p class="def">A radar chart (spider chart) shows <strong>a profile</strong>: one to three items scored on five to eight measures that share one scale. Each measure is a spoke; each item's scores join into a shape.</p>
