@@ -496,8 +496,9 @@ function radar(rand, id, data) {
     ? main.map(() => mean)
     : main.map((v) => Math.min(0.95, Math.max(0.25, 1.2 - v + range(rand, -0.12, 0.12))));
   const cx = P.x + P.w / 2;
-  const cy = P.y + P.h / 2 + 6;
-  const r = 215;
+  // Fill the frame: the hexagon's top and bottom points sit about 45px from the canvas edges.
+  const cy = H / 2;
+  const r = 292;
   const pt = (i, v) => {
     const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
     return [cx + Math.cos(a) * r * v, cy + Math.sin(a) * r * v];
@@ -629,8 +630,10 @@ export function coverSvg({ seed, cover, kind = 'trend', data, title, aspect, mod
   }
   // The canvas: x, y, width, height in drawing units.
   let box = [0, 0, W, H];
+  // A radar is compact and centered, so narrower frames crop its sides rather than add empty space above and below.
+  const fit = chartKind === 'radar' ? 'crop' : mode;
   if (aspect && aspect < W / H) {
-    if (mode === 'crop') {
+    if (fit === 'crop') {
       const vw = Math.round(H * aspect);
       let x;
       if (focusX !== undefined) x = Math.round(Math.min(Math.max(focusX - vw / 2, 0), W - vw));
