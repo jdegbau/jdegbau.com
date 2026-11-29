@@ -1,0 +1,139 @@
+---
+/**
+ * Newsletter signup form (SendFox): first name, email, and a submit button.
+ * Use it anywhere the page asks people to subscribe, so the form is right
+ * there instead of a button that jumps to the footer.
+ *
+ * The form sits in one row once its own box is at least 34rem wide (a
+ * container query), so it works in a hero, a CTA panel, or the footer.
+ */
+interface Props {
+  /** Submit button text. */
+  buttonLabel?: string;
+  /** `primary` = the orange button; `secondary` = outline, for when another action on the view is the main one. */
+  emphasis?: 'primary' | 'secondary';
+  /** `row` puts the fields and button side by side when there's room; `stacked` always stacks. */
+  layout?: 'row' | 'stacked';
+  /** Optional short line above the form, e.g. "Or get new guides by email". */
+  intro?: string;
+  /** Optional small print under the form. */
+  note?: string;
+  /** Center the intro and note (the fields still fill the width). */
+  align?: 'start' | 'center';
+  /** Where the form sits, sent to Tag Manager as `data-jdb-placement` (e.g. "footer", "post-end"). */
+  placement?: string;
+  /** The SendFox form id. Only one form per page should carry it (the footer does). */
+  formId?: string;
+  /** Disable submitting, for the component library. */
+  demo?: boolean;
+  class?: string;
+}
+
+const {
+  buttonLabel = 'Send me new guides',
+  emphasis = 'primary',
+  layout = 'row',
+  intro,
+  note,
+  align = 'start',
+  placement,
+  formId,
+  demo = false,
+  class: className,
+} = Astro.props;
+
+// Unique ids so several forms can share a page without label clashes.
+const uid = `nl-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class:list={['jdb-newsletter', `jdb-newsletter--${layout}`, `jdb-newsletter--${align}`, className]}>
+  {intro && <p class="jdb-newsletter__intro">{intro}</p>}
+  <form
+    method="post"
+    action="https://sendfox.com/form/3odzg9/mp8k5q"
+    class="sendfox-form jdb-newsletter__form"
+    id={formId}
+    data-async="true"
+    data-recaptcha="true"
+    data-jdb-track="newsletter"
+    data-jdb-placement={placement}
+    data-newsletter-form
+  >
+    <div class="jdb-field">
+      <label for={`${uid}-name`}>First name</label>
+      <input class="jdb-input" type="text" id={`${uid}-name`} placeholder="First name" name="first_name" autocomplete="given-name" autocapitalize="words" required />
+    </div>
+    <div class="jdb-field">
+      <label for={`${uid}-email`}>Email</label>
+      <input class="jdb-input" type="email" id={`${uid}-email`} placeholder="you@example.com" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required />
+    </div>
+    <button
+      class:list={['jdb-btn', emphasis === 'primary' ? 'jdb-btn--primary' : 'jdb-btn--outline']}
+      type={demo ? 'button' : 'submit'}
+      disabled={demo}
+    >{buttonLabel}</button>
+  </form>
+  {note && <p class="jdb-newsletter__note">{note}</p>}
+</div>
+
+<script>
+  // Accept what people paste: stray spaces around an email shouldn't block the form.
+  document.querySelectorAll<HTMLFormElement>('form[data-newsletter-form]').forEach((form) => {
+    const email = form.querySelector<HTMLInputElement>('input[type="email"]');
+    const trim = () => { if (email) email.value = email.value.trim(); };
+    email?.addEventListener('blur', trim);
+    form.addEventListener('submit', trim);
+  });
+</script>
+
+<style>
+  .jdb-newsletter {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  /* max-width: none overrides prose and CTA paragraph caps, so centered
+     lines sit on the form's center line. */
+  .jdb-newsletter__intro,
+  .jdb-newsletter__note {
+    max-width: none;
+  }
+
+  .jdb-newsletter__intro {
+    margin: 0 0 var(--jdb-s-3);
+    font-size: var(--jdb-fs-sm);
+    font-weight: var(--jdb-fw-medium);
+    color: var(--jdb-fg-muted);
+  }
+
+  .jdb-newsletter__form {
+    display: grid;
+    gap: var(--jdb-s-3);
+  }
+
+  @container (min-width: 34rem) {
+    .jdb-newsletter--row .jdb-newsletter__form {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+      align-items: end;
+    }
+
+    .jdb-newsletter--row .jdb-btn {
+      min-height: 3.125rem;
+    }
+  }
+
+  .jdb-newsletter__note {
+    margin: var(--jdb-s-3) 0 0;
+    font-size: var(--jdb-fs-xs);
+    color: var(--jdb-fg-muted);
+  }
+
+  .jdb-newsletter--center .jdb-newsletter__intro,
+  .jdb-newsletter--center .jdb-newsletter__note {
+    text-align: center;
+  }
+
+  .jdb-newsletter--center .jdb-field {
+    text-align: left;
+  }
+</style>

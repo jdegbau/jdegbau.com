@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import CallToAction from '../../components/CallToAction.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { getAllPosts } from '../../lib/posts';
 
 const posts = await getAllPosts();
@@ -21,9 +22,7 @@ const description = 'Insights, tips, and guides on content strategy, data visual
     <span class="jdb-eyebrow">Blog</span>
     <h1>{seoTitle}</h1>
     <p class="jdb-hero__lede">{mission}</p>
-    <div class="jdb-hero__actions">
-      <a href="#newsletter" class="jdb-btn jdb-btn--primary">Get new posts by email</a>
-    </div>
+    <NewsletterSignup buttonLabel="Get new posts by email" placement="blog-hero" class="blog-hero__signup" />
   </Hero>
 
   <section class="jdb-section">
@@ -50,7 +49,7 @@ const description = 'Insights, tips, and guides on content strategy, data visual
         title="Want help applying this to your own content?"
         text="Book a one-hour call to talk through your content, reporting, or SEO question."
         primary={{ href: '/seo-helpline/', label: 'Book a consultation' }}
-        secondary={{ href: '#newsletter', label: 'Subscribe by email' }}
+        signup="secondary"
       />
     </div>
   </section>
@@ -58,6 +57,11 @@ const description = 'Insights, tips, and guides on content strategy, data visual
 </BaseLayout>
 
 <style>
+  :global(.blog-hero__signup) {
+    max-width: 44rem;
+    margin-top: var(--jdb-s-6);
+  }
+
   .blog-lead {
     margin-bottom: var(--jdb-s-9);
   }

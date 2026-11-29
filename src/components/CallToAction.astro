@@ -8,9 +8,17 @@
  *   default  a navy panel, for the end of a post or inside a section
  *   closing  the page's last word: graph paper behind it (bookending the
  *            hero), Josh's photo, and a reply-time promise. Use once per page.
+ *
+ * Newsletter: set `signup` instead of linking a button to #newsletter, and
+ * the signup form (NewsletterSignup) appears right in the panel.
+ *   signup="primary"    the form is the main action; `secondary` becomes a
+ *                       quiet text link under it
+ *   signup="secondary"  `primary` stays the main button; the form (outline
+ *                       button) takes the secondary slot below it
  */
 import { author } from '../data/author';
 import Portrait from './Portrait.astro';
+import NewsletterSignup from './NewsletterSignup.astro';
 
 interface Action {
   href: string;
@@ -23,10 +31,14 @@ interface Props {
   title: string;
   /** One sentence of supporting copy. */
   text?: string;
-  /** Primary button. */
-  primary: Action;
-  /** Optional secondary button. */
+  /** Primary button. Not needed when `signup="primary"`. */
+  primary?: Action;
+  /** Optional secondary button (a text link when `signup="primary"`; ignored when `signup="secondary"`). */
   secondary?: Action;
+  /** Put the newsletter signup form in the panel as the primary or secondary action. */
+  signup?: 'primary' | 'secondary';
+  /** Submit button text for the signup form. */
+  signupLabel?: string;
   /** Optional price line, e.g. { amount: '$100', unit: 'per 60-minute call' }. */
   price?: { amount: string; unit: string };
   /** Short promise under Josh's name in the closing variant. */
@@ -43,6 +55,8 @@ const {
   text,
   primary,
   secondary,
+  signup,
+  signupLabel,
   price,
   note = 'I usually reply within two business days.',
   variant = 'default',
@@ -53,7 +67,7 @@ const Heading = headingLevel;
 const closing = variant === 'closing';
 ---
 
-<aside class:list={['jdb-cta', 'jdb-cta-block', `jdb-cta-block--${variant}`, className]} aria-label={title}>
+<aside class:list={['jdb-cta', 'jdb-cta-block', `jdb-cta-block--${variant}`, signup && 'jdb-cta-block--signup', className]} aria-label={title}>
   <div class="jdb-cta-block__copy">
     {closing ? (
       <div class="jdb-cta-block__person">
@@ -72,10 +86,35 @@ const closing = variant === 'closing';
       <p class="jdb-cta__price"><strong>{price.amount}</strong> {price.unit}</p>
     )}
   </div>
-  <div class="jdb-cta-block__actions">
-    <a class="jdb-btn jdb-btn--primary jdb-btn--lg jdb-btn--arrow" href={primary.href} data-jdb-track="cta-primary">{primary.label}</a>
-    {secondary && <a class="jdb-btn jdb-btn--outline jdb-btn--lg" href={secondary.href} data-jdb-track="cta-secondary">{secondary.label}</a>}
-  </div>
+  {signup === 'primary' ? (
+    <div class="jdb-cta-block__actions jdb-cta-block__actions--signup">
+      <NewsletterSignup buttonLabel={signupLabel} placement="cta" align={closing ? 'center' : 'start'} />
+      {secondary && (
+        <p class="jdb-cta-block__alt">
+          <a href={secondary.href} data-jdb-track="cta-secondary">{secondary.label} <span aria-hidden="true">→</span></a>
+        </p>
+      )}
+    </div>
+  ) : (
+    <div class:list={['jdb-cta-block__actions', signup && 'jdb-cta-block__actions--signup']}>
+      {primary && (
+        <div class="jdb-cta-block__buttons">
+          <a class="jdb-btn jdb-btn--primary jdb-btn--lg jdb-btn--arrow" href={primary.href} data-jdb-track="cta-primary">{primary.label}</a>
+          {!signup && secondary && <a class="jdb-btn jdb-btn--outline jdb-btn--lg" href={secondary.href} data-jdb-track="cta-secondary">{secondary.label}</a>}
+        </div>
+      )}
+      {signup === 'secondary' && (
+        <NewsletterSignup
+          buttonLabel={signupLabel}
+          emphasis="secondary"
+          intro="Or get new guides by email"
+          placement="cta"
+          align={closing ? 'center' : 'start'}
+          class="jdb-cta-block__signup"
+        />
+      )}
+    </div>
+  )}
 </aside>
 
 <style>
@@ -89,10 +128,45 @@ const closing = variant === 'closing';
     max-width: 26ch;
   }
 
-  .jdb-cta-block__actions {
+  .jdb-cta-block__actions,
+  .jdb-cta-block__buttons {
     display: flex;
     flex-wrap: wrap;
     gap: var(--jdb-s-3);
+  }
+
+  /* With a signup form the panel stacks: copy, then the form at full width. */
+  .jdb-cta-block--signup {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .jdb-cta-block__actions--signup {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--jdb-s-5);
+  }
+
+  .jdb-cta-block--closing .jdb-cta-block__actions--signup {
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  :global(.jdb-cta-block__signup) {
+    padding-top: var(--jdb-s-5);
+    border-top: 1px solid var(--jdb-line);
+  }
+
+  .jdb-cta-block__alt {
+    margin: 0;
+    font-size: var(--jdb-fs-sm);
+  }
+
+  .jdb-cta-block--closing .jdb-cta-block__alt {
+    text-align: center;
   }
 
   /* Closing: graph paper and a soft orange glow, the hero's texture, so the
@@ -150,7 +224,8 @@ const closing = variant === 'closing';
     font-size: var(--jdb-fs-md);
   }
 
-  .jdb-cta-block--closing .jdb-cta-block__actions {
+  .jdb-cta-block--closing .jdb-cta-block__actions,
+  .jdb-cta-block--closing .jdb-cta-block__buttons {
     justify-content: center;
   }
 
@@ -196,6 +271,7 @@ const closing = variant === 'closing';
     }
 
     .jdb-cta-block__actions,
+    .jdb-cta-block__buttons,
     .jdb-cta-block__actions .jdb-btn {
       width: 100%;
     }

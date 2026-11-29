@@ -11,6 +11,7 @@ import Image from '../components/Image.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import QuickCompareMatrix from '../components/QuickCompareMatrix.astro';
 import ContactForm from '../components/ContactForm.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
 import Icon from '../components/Icon.astro';
 import Logotype from '../components/Logotype.astro';
 import Logos from '../components/Logos.astro';
@@ -167,6 +168,7 @@ const explorer = [
       { id: 'component-featurelist', label: 'FeatureList' },
       { id: 'component-calltoaction', label: 'CallToAction' },
       { id: 'component-contactform', label: 'ContactForm' },
+      { id: 'component-newslettersignup', label: 'NewsletterSignup' },
       { id: 'component-faqaccordion', label: 'FAQAccordion' },
       { id: 'component-blogcard', label: 'BlogCard' },
       { id: 'component-relatedposts', label: 'RelatedPosts' },
@@ -520,7 +522,7 @@ const sampleMatrixRows = [
             <FeatureList items={sampleFeatures.map(({ title, text }) => ({ title, text }))} columns={4} />
           </Spec>
 
-          <Spec name="CallToAction" id="component-calltoaction" what="The one clear next step that ends every page. The closing variant is the page's last word, on graph paper with Josh's photo." props="title, primary, secondary, text, prompt, price, note, variant, headingLevel">
+          <Spec name="CallToAction" id="component-calltoaction" what="The one clear next step that ends every page. The closing variant is the page's last word, on graph paper with Josh's photo." props="title, primary, secondary, signup, signupLabel, text, prompt, price, note, variant, headingLevel">
             <CallToAction
               title="Stuck on a content or measurement question?"
               text="Book a focused one-hour call and leave with practical next steps."
@@ -538,10 +540,36 @@ const sampleMatrixRows = [
               secondary={{ href: '/contact/', label: 'Send a note first' }}
               headingLevel="h3"
             />
+            <p class="demo-label"><code>signup="primary"</code> (the end of every post)</p>
+            <CallToAction
+              prompt="Found this useful?"
+              title="Get the next guide in your inbox"
+              text="Practical notes on content strategy, data visualization, measurement, and SEO, sent when they’re published."
+              signup="primary"
+              secondary={{ href: '/seo-helpline/', label: 'Or book a consultation' }}
+              headingLevel="h3"
+            />
+            <p class="demo-label"><code>variant="closing" signup="secondary"</code></p>
+            <CallToAction
+              variant="closing"
+              title="Want help applying this to your own content?"
+              text="Book a one-hour call to talk through your content, reporting, or SEO question."
+              primary={{ href: '/seo-helpline/', label: 'Book a consultation' }}
+              signup="secondary"
+              headingLevel="h3"
+            />
           </Spec>
 
           <Spec name="ContactForm" id="component-contactform" what="Three-field contact form with autofill hints, errors shown only after interaction, and a double-submit guard." props="action, demo">
             <ContactForm demo />
+          </Spec>
+
+          <Spec name="NewsletterSignup" id="component-newslettersignup" what="The newsletter form, placed wherever a page asks people to subscribe instead of a button that jumps to the footer. One row when there's room." props="buttonLabel, emphasis, layout, intro, note, align, placement, formId, demo">
+            <NewsletterSignup demo note="No spam. Unsubscribe anytime." />
+            <p class="demo-label"><code>emphasis="secondary" align="center"</code> with an intro, beside another main action</p>
+            <div class="demo-narrow">
+              <NewsletterSignup demo emphasis="secondary" align="center" intro="Or get new guides by email" />
+            </div>
           </Spec>
 
           <Spec name="FAQAccordion" id="component-faqaccordion" what="Questions and answers on native details/summary. On posts, set faq in front matter instead and the template adds FAQPage schema." props="items, title, eyebrow, lede, layout" flush>

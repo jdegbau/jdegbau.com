@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Logotype from './Logotype.astro';
+import NewsletterSignup from './NewsletterSignup.astro';
 const currentYear = new Date().getFullYear();
 ---
 <footer class="jdb-footer">
@@ -9,17 +10,7 @@ const currentYear = new Date().getFullYear();
       <div class="jdb-footer__signup" id="newsletter">
         <h2 class="jdb-footer__signup-title">Get practical content and measurement tips by email</h2>
         <p>New guides on content strategy, data visualization, measurement, and SEO, sent when they’re published. No spam, and you can unsubscribe anytime.</p>
-        <form method="post" action="https://sendfox.com/form/3odzg9/mp8k5q" class="sendfox-form jdb-footer__form" id="mp8k5q" data-async="true" data-recaptcha="true" data-jdb-track="newsletter">
-          <div class="jdb-field">
-            <label for="sendfox_form_name">First name</label>
-            <input class="jdb-input" type="text" id="sendfox_form_name" placeholder="First name" name="first_name" autocomplete="given-name" autocapitalize="words" required />
-          </div>
-          <div class="jdb-field">
-            <label for="sendfox_form_email">Email</label>
-            <input class="jdb-input" type="email" id="sendfox_form_email" placeholder="you@example.com" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required />
-          </div>
-          <button class="jdb-btn jdb-btn--primary" type="submit">Send me new guides</button>
-        </form>
+        <NewsletterSignup formId="mp8k5q" placement="footer" class="jdb-footer__form" />
       </div>
 
       <div class="jdb-footer__brand">
@@ -153,21 +144,8 @@ const currentYear = new Date().getFullYear();
     font-size: var(--jdb-fs-base);
   }
 
-  .jdb-footer__form {
-    display: grid;
-    gap: var(--jdb-s-3);
+  :global(.jdb-footer__form) {
     margin-top: var(--jdb-s-5);
-  }
-
-  @media (min-width: 40rem) {
-    .jdb-footer__form {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
-      align-items: end;
-    }
-
-    .jdb-footer__form .jdb-btn {
-      min-height: 3.125rem;
-    }
   }
 
   .jdb-footer__brand {

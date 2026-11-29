@@ -83,10 +83,22 @@ Notes:
 Purpose: End-of-page call to action with a headline, one line of context, and one or two buttons.
 Location: `src/components/CallToAction.astro`
 Notes:
-- Props: `title`, `primary: { href, label }`, optional `secondary`, `text`, `prompt` (short sentence-case line, default "Next step"), `price: { amount, unit }`, `note` (closing variant only; default "I usually reply within two business days."), `variant?: default | closing`, `headingLevel` (`h2` default or `h3`).
+- Props: `title`, `primary: { href, label }`, optional `secondary`, `signup?: primary | secondary`, `signupLabel`, `text`, `prompt` (short sentence-case line, default "Next step"), `price: { amount, unit }`, `note` (closing variant only; default "I usually reply within two business days."), `variant?: default | closing`, `headingLevel` (`h2` default or `h3`).
 - `closing` is the page's last word: centered on graph paper (it bookends the hero), with Josh's photo, name, and `note` above a display-size headline. Use it once per page, as the final section. `default` is a navy panel for the end of a post or inside a section.
 - The primary button carries the arrow (`jdb-btn--arrow`). Both buttons have `data-jdb-track` attributes for Tag Manager.
 - Every page should end with a clear next step; use this instead of hand-building a CTA section.
+- Newsletter CTAs: never link a button to `#newsletter`. Set `signup` and the form appears in the panel. `signup="primary"` makes the form the main action (no `primary` needed) and turns `secondary` into a quiet text link under it. `signup="secondary"` keeps the `primary` button and puts the form, with an outline button, below it in place of `secondary`.
+
+### NewsletterSignup
+Purpose: The SendFox newsletter form (first name, email, submit), placed wherever a page asks people to subscribe.
+Location: `src/components/NewsletterSignup.astro`
+Notes:
+- Props: `buttonLabel` (default "Send me new guides"), `emphasis?: primary | secondary` (orange or outline button), `layout?: row | stacked`, `intro?` (short line above the form), `note?` (small print below), `align?: start | center`, `placement?` (Tag Manager label), `formId?`, `demo?`, `class?`.
+- Any time copy invites people to subscribe, put this form there instead of a button that jumps to the footer. Inside a `CallToAction`, use its `signup` prop rather than placing this by hand.
+- `row` puts the fields and button on one line once the form's own box is at least 34rem wide (container query), so it fits a hero, a CTA panel, or the footer. Below that it stacks.
+- Use `emphasis="secondary"` when another button on the view is the main action, so the view keeps one orange focal point.
+- Input ids are unique per instance, so several forms can share a page. Only one form per page should get `formId` (the footer's).
+- Every form carries `data-jdb-track="newsletter"` plus `data-jdb-placement`.
 
 ### CodeBlock
 Purpose: Styling wrapper for code snippets.
@@ -141,7 +153,8 @@ Notes:
 Purpose: Site-wide footer with navigation and newsletter signup.
 Location: `src/components/Footer.astro`
 Notes:
-- Shared across pages. The newsletter signup leads (`#newsletter`, the target of every "Subscribe by email" link), with the logotype, blurb, and social links beside it, then the link columns and the status bar.
+- Shared across pages. The newsletter signup (`NewsletterSignup`, anchored at `#newsletter`) leads, with the logotype, blurb, and social links beside it, then the link columns and the status bar.
+- The footer's form is the one that carries SendFox's form id (`formId="mp8k5q"`).
 - Keep social icons to one row.
 
 ### Hero
@@ -527,7 +540,7 @@ The main conversion points carry a `data-jdb-track` attribute naming the action,
 - `cta-primary`, `cta-secondary` (every `CallToAction`)
 - `nav-contact`, `nav-helpline` (the Contact and SEO Helpline buttons in the header and mobile menu)
 - `helpline-choose-time`, `helpline-ask-first`, `booking-direct` (SEO Helpline page)
-- `newsletter` (the footer signup form)
+- `newsletter` (every `NewsletterSignup` form; `data-jdb-placement` says where it sat: `footer`, `cta`, `blog-hero`, `thanks-booking`)
 - `share-x`, `share-linkedin`, `share-email`, `share-copy` (post share bar)
 - `video-play`, `video-chapter` (every `VideoEmbed`)
 - `author-contact` (the "Work with me" button in the author sign-off at the end of posts)
