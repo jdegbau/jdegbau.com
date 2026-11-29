@@ -7,7 +7,7 @@ excerpt: "A radar chart (or spider chart) compares a few items across several me
 series: Chart by Chart
 seriesOrder: 2
 tags: [data visualization, radar chart, spider chart, chart types, reporting]
-keywords: [radar chart, spider chart, what is a radar chart, how to read a radar chart, when to use a radar chart, radar chart in excel]
+keywords: [radar chart, spider chart, what is a radar chart, how to read a radar chart, when to use a radar chart]
 cover:
   scene: chart
   kind: radar
@@ -21,8 +21,6 @@ faq:
     answer: '<p>Not reliably. Area grows with the square of the values, so a small lead looks like a big one, and moving the spokes changes the area even when the numbers stay the same. Read each spoke on its own. If you need a single overall score, calculate it and show it as a number.</p>'
   - question: Can a radar chart show different units, like hours and dollars?
     answer: '<p>Not as they are. Every spoke shares one scale, so convert each measure to a common one first, such as a 0 to 10 score or a percentage of the best value. Make sure higher means better on every spoke, too, so flip measures like price or weight.</p>'
-  - question: How do I make a radar chart in Excel or Google Sheets?
-    answer: '<p>Put the measures in the first column and one column per item. In Excel, select the data, go to Insert, choose the Radar chart icon, and set the axis minimum to 0 under Format Axis. In Google Sheets, select the data, choose Insert, then Chart, and pick Radar chart as the chart type.</p>'
   - question: What is the difference between a radar chart and parallel coordinates?
     answer: '<p>Both plot many measures per item. Parallel coordinates put the axes side by side as straight vertical lines, so they handle dozens of items and different scales. A radar chart wraps the axes into a circle, which makes a memorable shape but only works for a few items on one scale.</p>'
 ---
@@ -32,8 +30,6 @@ import ChartPlayground from '../../components/ChartPlayground.astro';
 import AnnotatedFigure from '../../components/AnnotatedFigure.astro';
 import Steps from '../../components/Steps.astro';
 import Callout from '../../components/Callout.astro';
-import Tabs from '../../components/Tabs.astro';
-import TabPanel from '../../components/TabPanel.astro';
 import DownloadCard from '../../components/DownloadCard.astro';
 
 export const axes = ['Battery life', 'Performance', 'Display', 'Portability', 'Value', 'Build quality'];
@@ -315,87 +311,9 @@ The quickest test is to ask: **is the shape the point?** If you want the reader 
 - **Don't rely on color alone.** Give the comparison a dashed line (as in the examples) so the two shapes differ even in greyscale or for color-blind readers.
 - **Offer the table.** Every chart on this page has a "View the data" table. Points on spokes are hard to read with a screen magnifier, and impossible with a screen reader.
 
-## How to make a radar chart
-
-Every tool needs the same table: one row per measure, one column per item, all on one scale.
-
-<Tabs label="Build it in" group="radar-tool">
-<TabPanel label="Excel">
-
-1. Put the measures in column A and one item per column (Ultralight in B, Workstation in C), with headers in row 1.
-2. Select the table, go to **Insert**, open the **Waterfall, Funnel, Stock, Surface, or Radar** chart menu, and choose **Radar** (or **Radar with Markers**).
-3. Right-click the axis numbers, choose **Format Axis**, and set **Minimum** to 0 and **Maximum** to 10. Excel picks its own minimum otherwise.
-4. Make the item you care about orange and the other grey, and change the title to your takeaway.
-
-</TabPanel>
-<TabPanel label="Google Sheets">
-
-1. Paste the dataset with measures in the first column and one column per item.
-2. Select it, choose **Insert > Chart**, and in the Chart editor set **Chart type** to **Radar chart**.
-3. In the **Customize** tab, set the axis minimum to 0 and the maximum to 10.
-4. Under **Customize > Series**, give your main item a strong color and the rest grey.
-
-</TabPanel>
-<TabPanel label="Python">
-
-Matplotlib draws radar charts on a polar axis. Repeat the first point at the end to close each shape.
-
-```python
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-
-df = pd.read_csv("radar-example-laptops.csv")
-labels = df["criterion"].tolist()
-angles = np.linspace(0, 2 * np.pi, len(labels), endpoint=False).tolist()
-angles += angles[:1]
-
-fig, ax = plt.subplots(subplot_kw={"projection": "polar"})
-ax.set_theta_offset(np.pi / 2)   # first spoke at the top
-ax.set_theta_direction(-1)       # go clockwise
-
-for item, color, style in [("Ultralight", "#ff4d00", "-"), ("Workstation", "#8b97b0", "--")]:
-    values = df[item].tolist()
-    values += values[:1]
-    ax.plot(angles, values, color=color, linestyle=style, linewidth=2, label=item)
-    ax.fill(angles, values, color=color, alpha=0.15)
-
-ax.set_xticks(angles[:-1], labels)
-ax.set_ylim(0, 10)
-ax.legend(loc="upper right", bbox_to_anchor=(1.3, 1.1))
-plt.show()
-```
-
-</TabPanel>
-<TabPanel label="Flourish or RAWGraphs">
-
-Both are free, no-code tools. In Flourish, start a new **Radar chart** and paste the table into the Data tab. In RAWGraphs, paste the data, choose **Radar chart**, and map the measures as the axes and the item as the series. Set the scale to start at 0 in both, then export an image or embed code.
-
-</TabPanel>
-<TabPanel label="Chart.js">
-
-The charts on this page use Chart.js, which has a built-in `radar` type:
-
-```js
-new Chart(canvas, {
-  type: 'radar',
-  data: {
-    labels: ['Battery life', 'Performance', 'Display', 'Portability', 'Value', 'Build quality'],
-    datasets: [
-      { label: 'Ultralight', data: [9, 5, 7, 9, 7, 8], borderColor: '#ff4d00', backgroundColor: 'rgba(255, 77, 0, 0.18)' },
-      { label: 'Workstation', data: [5, 9, 9, 4, 5, 8], borderColor: '#8b97b0', borderDash: [6, 4] },
-    ],
-  },
-  options: { scales: { r: { min: 0, max: 10 } } },
-});
-```
-
-</TabPanel>
-</Tabs>
-
 <DownloadCard
   title="Radar chart cheat sheet and example dataset"
-  description="A one-page cheat sheet (anatomy, how to read it, checklist, dos and don'ts), plus the two laptops' scores in the table format Excel, Google Sheets and every radar tool accept."
+  description="A one-page cheat sheet (anatomy, how to read it, checklist, dos and don'ts), plus the two laptops' scores used in the charts above."
   files={[
     { label: 'Download the cheat sheet', href: '/assets/downloads/radar-chart-cheat-sheet.pdf', format: 'PDF', size: '65 KB' },
     { label: 'Cheat sheet as an image', href: '/assets/downloads/radar-chart-cheat-sheet.png', format: 'PNG', size: '620 KB' },

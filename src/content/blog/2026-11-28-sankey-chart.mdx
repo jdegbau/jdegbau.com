@@ -18,8 +18,6 @@ faq:
     answer: '<p>A funnel shows one path and how many drop out at each step. A Sankey shows many paths at once: items can split, merge, and end in different places. If everyone moves through the same steps in the same order, a funnel is simpler to read.</p>'
   - question: How many nodes can a Sankey chart have?
     answer: '<p>Keep it to about eight nodes per column and a few dozen flows at most. Past that, the bands get too thin to follow. Group small sources into an "Other" node, or split the chart in two.</p>'
-  - question: Can I make a Sankey chart in Google Sheets or GA4?
-    answer: '<p>Neither has a built-in Sankey chart. Export a table with three columns (from, to, value) and paste it into a free tool such as SankeyMATIC, Flourish, or RAWGraphs, or build it in Python with Plotly.</p>'
   - question: Who invented the Sankey chart?
     answer: '<p>It is named after Matthew Henry Phineas Riall Sankey, an Irish engineer who used one in 1898 to show the energy efficiency of a steam engine.</p>'
 ---
@@ -28,8 +26,6 @@ import SummaryCard from '../../components/SummaryCard.astro';
 import ChartPlayground from '../../components/ChartPlayground.astro';
 import Steps from '../../components/Steps.astro';
 import Callout from '../../components/Callout.astro';
-import Tabs from '../../components/Tabs.astro';
-import TabPanel from '../../components/TabPanel.astro';
 import DownloadCard from '../../components/DownloadCard.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 
@@ -222,76 +218,6 @@ A Sankey chart is the wrong choice when:
 - **Exact values matter.** Readers judge width poorly. If they need to compare 140 with 120, use a table or a bar chart.
 - **You need to show change over time.** A Sankey is a snapshot. Use a line chart for trends.
 - **You have more than about eight nodes per column.** It turns into spaghetti. Split it into two charts or group the small nodes.
-
-## How to make a Sankey chart
-
-Every Sankey tool needs the same table with three columns: where the flow starts, where it ends, and how much moves. That's the format of the example dataset.
-
-<Tabs label="Build it in" group="sankey-tool">
-<TabPanel label="SankeyMATIC">
-
-[SankeyMATIC](https://sankeymatic.com/build/) is free and runs in the browser. Type one flow per line, with the amount in brackets, and the chart draws as you type:
-
-```text
-Search [320] Blog
-Search [120] Pricing
-Search [80] Home
-Pricing [140] Signed up
-Pricing [120] Left
-```
-
-</TabPanel>
-<TabPanel label="Flourish or RAWGraphs">
-
-Both are free, no-code tools. Paste the three columns into a new Sankey chart (Flourish) or a Sankey diagram (RAWGraphs), map the columns to source, target, and value, and export an image or embed code.
-
-</TabPanel>
-<TabPanel label="Python">
-
-Plotly's `Sankey` takes node labels plus three lists for the links: source and target (as positions in the label list) and value.
-
-```python
-import pandas as pd
-import plotly.graph_objects as go
-
-df = pd.read_csv("sankey-example-visitors.csv")
-labels = list(dict.fromkeys(df["from"].tolist() + df["to"].tolist()))
-index = {label: i for i, label in enumerate(labels)}
-
-fig = go.Figure(go.Sankey(
-    node=dict(label=labels),
-    link=dict(
-        source=df["from"].map(index),
-        target=df["to"].map(index),
-        value=df["visitors"],
-    ),
-))
-fig.show()
-```
-
-</TabPanel>
-<TabPanel label="Chart.js">
-
-The charts on this page use Chart.js with the `chartjs-chart-sankey` plugin. Each flow is an object with `from`, `to`, and `flow`:
-
-```js
-new Chart(canvas, {
-  type: 'sankey',
-  data: {
-    datasets: [{
-      data: [
-        { from: 'Search', to: 'Blog', flow: 320 },
-        { from: 'Pricing', to: 'Signed up', flow: 140 },
-      ],
-      colorFrom: '#33547e',
-      colorTo: '#33547e',
-    }],
-  },
-});
-```
-
-</TabPanel>
-</Tabs>
 
 <DownloadCard
   title="Example dataset: 1,000 visitors, source to outcome"
