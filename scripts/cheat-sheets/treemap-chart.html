@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Treemap cheat sheet</title>
+<style>
+  /* Brand: design system "jdegbau" v2. Schibsted Grotesk for all reading text; JetBrains Mono only in the logotype. */
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 400; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 500; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-500-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 600; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-600-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 700; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 800; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-800-normal.woff2); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2); }
+  :root { --navy-950: #0a1526; --navy-800: #152a49; --navy-700: #223a5e; --navy-600: #33547e; --fg: #e8ecf4; --fg-dim: #aab4c8; --fg-muted: #8b97b0;
+    --orange-500: #ff4d00; --orange-400: #ff7a3d; --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.16); --good: #4fd68a; --warn: #f2b84b; --bad: #ff6b6b; }
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--navy-950); color: var(--fg-dim); font: 400 13px/1.5 "Schibsted Grotesk", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 8.5in; min-height: 11in; padding: .5in .55in .45in; display: flex; flex-direction: column; gap: 16px; background: var(--navy-950); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--line-strong); padding-bottom: 12px; }
+  .eyebrow { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
+  h1 { font-size: 40px; line-height: 1.02; font-weight: 800; letter-spacing: -0.035em; color: var(--fg); margin: 4px 0 0; }
+  .brand { font-size: 14px; }
+  .def { font-size: 15px; line-height: 1.55; margin: 0; color: var(--fg-dim); }
+  .def strong { color: var(--fg); font-weight: 700; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: var(--navy-800); border-radius: 8px; padding: 14px 16px; }
+  h2 { font-size: 16px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); margin: 0 0 8px; }
+  ol, ul { margin: 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  li strong { color: var(--fg); font-weight: 600; }
+  .anatomy { display: grid; grid-template-columns: 300px 1fr; gap: 10px; align-items: center; }
+  .anatomy svg { width: 300px; height: auto; }
+  .anatomy ol { font-size: 12px; }
+  .check li { list-style: none; position: relative; padding-left: 4px; }
+  .check { padding-left: 18px; }
+  .check li::before { content: ""; position: absolute; left: -16px; top: 4px; width: 10px; height: 10px; border: 1.5px solid var(--line-strong); border-radius: 2px; }
+  .dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .do h3, .dont h3 { font-size: 13px; font-weight: 700; margin: 0 0 4px; }
+  .do h3 { color: var(--good); } .dont h3 { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; font-weight: 600; color: var(--fg-muted); }
+  td:last-child { color: var(--fg); font-weight: 600; }
+  .warn { background: rgba(242,184,75,.08); box-shadow: inset 0 0 0 1px rgba(242,184,75,.35); }
+  .warn h2 { color: var(--warn); }
+  .warn p { margin: 0; }
+  footer { margin-top: auto; display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--fg-muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  footer b { color: var(--fg); font-weight: 600; }
+  .jdb-logo { font-family: "JetBrains Mono", monospace; font-weight: 500; font-variant-ligatures: contextual; white-space: nowrap; }
+  .jdb-logo em, .jdb-logo b, .jdb-logo i { font-style: normal; font-weight: 500; }
+  .jdb-logo em { color: #33547e; } .jdb-logo b { color: #e8ecf4; } .jdb-logo i { color: #ff7a3d; margin-inline: .15em; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div>
+      <div class="eyebrow">Chart by Chart, cheat sheet 3</div>
+      <h1>Treemaps</h1>
+    </div>
+    <div class="brand"><span class="jdb-logo"><em>(</em><b>jdegbau</b><em>)</em><i>=&gt;</i><em>{</em><em>}</em></span></div>
+  </header>
+
+  <p class="def">A treemap shows <strong>a total broken into parts</strong>: one rectangle split into tiles sized by value and nested by group. Area is value; nesting is hierarchy. Best with many parts (15 or more) that add up to a meaningful total.</p>
+
+  <div class="card">
+    <h2>Anatomy</h2>
+    <div class="anatomy">
+      <svg viewBox="0 0 480 330" role="img" aria-label="Treemap anatomy">
+        <g font-family="Schibsted Grotesk" font-size="11">
+      <rect x="3" y="3" width="175.6" height="324" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="8" y="16" font-weight="700" fill="#e8ecf4">Housing</text>
+      <rect x="7" y="22" width="167.6" height="244.9" rx="2" fill="#ff4d00" />
+      <text x="12" y="36" fill="#0a1526" font-weight="700">Rent</text>
+      <text x="12" y="49" fill="#0a1526">$1,850</text>
+      <rect x="7" y="268.9" width="94.9" height="54.1" rx="2" fill="#2a4670" />
+      <text x="12" y="282.9" fill="#e8ecf4">Utilities</text>
+      <text x="12" y="295.9" fill="#aab4c8">$240</text>
+      <rect x="103.9" y="268.9" width="62.6" height="54.1" rx="2" fill="#33547e" />
+      <rect x="168.5" y="268.9" width="6.1" height="54.1" rx="2" fill="#223a5e" />
+      <rect x="184.6" y="3" width="172.1" height="167.4" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="189.6" y="16" font-weight="700" fill="#e8ecf4">Food</text>
+      <rect x="188.6" y="22" width="100.2" height="144.4" rx="2" fill="#223a5e" />
+      <text x="193.6" y="36" fill="#e8ecf4">Groceries</text>
+      <text x="193.6" y="49" fill="#aab4c8">$720</text>
+      <rect x="290.8" y="22" width="61.9" height="121.6" rx="2" fill="#2a4670" />
+      <rect x="290.8" y="145.6" width="61.9" height="20.8" rx="2" fill="#33547e" />
+      <rect x="362.7" y="3" width="114.3" height="167.4" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="367.7" y="16" font-weight="700" fill="#e8ecf4">Transport</text>
+      <rect x="366.7" y="22" width="106.3" height="75.8" rx="2" fill="#223a5e" />
+      <text x="371.7" y="36" fill="#e8ecf4">Car payment</text>
+      <text x="371.7" y="49" fill="#aab4c8">$420</text>
+      <rect x="366.7" y="99.8" width="47.7" height="66.6" rx="2" fill="#2a4670" />
+      <text x="371.7" y="113.8" fill="#e8ecf4">Gas</text>
+      <text x="371.7" y="126.8" fill="#aab4c8">$170</text>
+      <rect x="416.5" y="99.8" width="56.5" height="46" rx="2" fill="#33547e" />
+      <rect x="416.5" y="147.8" width="56.5" height="18.6" rx="2" fill="#223a5e" />
+      <rect x="184.6" y="176.4" width="120.4" height="150.6" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="189.6" y="189.4" font-weight="700" fill="#e8ecf4">Savings</text>
+      <rect x="188.6" y="195.4" width="112.4" height="84.4" rx="2" fill="#223a5e" />
+      <text x="193.6" y="209.4" fill="#e8ecf4">Retirement</text>
+      <text x="193.6" y="222.4" fill="#aab4c8">$500</text>
+      <rect x="188.6" y="281.8" width="112.4" height="41.2" rx="2" fill="#2a4670" />
+      <text x="193.6" y="295.8" fill="#e8ecf4">Emergency fund</text>
+      <text x="193.6" y="308.8" fill="#aab4c8">$250</text>
+      <rect x="311" y="176.4" width="73.2" height="150.6" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="316" y="189.4" font-weight="700" fill="#e8ecf4">Fun</text>
+      <rect x="315" y="195.4" width="65.2" height="58.7" rx="2" fill="#223a5e" />
+      <text x="320" y="209.4" fill="#e8ecf4">Travel</text>
+      <text x="320" y="222.4" fill="#aab4c8">$220</text>
+      <rect x="315" y="256.1" width="65.2" height="31.1" rx="2" fill="#2a4670" />
+      <rect x="315" y="289.2" width="36.8" height="33.8" rx="2" fill="#33547e" />
+      <rect x="353.8" y="289.2" width="26.4" height="33.8" rx="2" fill="#223a5e" />
+      <rect x="390.3" y="176.4" width="86.7" height="107.9" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="395.3" y="189.4" font-weight="700" fill="#e8ecf4">Health</text>
+      <rect x="394.3" y="195.4" width="78.7" height="54.5" rx="2" fill="#223a5e" />
+      <rect x="394.3" y="251.9" width="49.9" height="28.4" rx="2" fill="#2a4670" />
+      <rect x="446.2" y="251.9" width="26.8" height="28.4" rx="2" fill="#33547e" />
+      <rect x="390.3" y="290.3" width="86.7" height="36.7" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="395.3" y="303.3" font-weight="700" fill="#e8ecf4">Personal</text>
+      <rect x="394.3" y="309.3" width="46.4" height="13.7" rx="2" fill="#223a5e" />
+      <rect x="442.7" y="309.3" width="30.3" height="13.7" rx="2" fill="#2a4670" />
+    </g>
+        <g font-family="Schibsted Grotesk" font-size="15" font-weight="700" fill="#0a1526">
+          <circle cx="245" cy="238" r="12" fill="#e8ecf4"/><text x="245" y="243" text-anchor="middle">1</text>
+          <circle cx="288" cy="20" r="12" fill="#e8ecf4"/><text x="288" y="25" text-anchor="middle">2</text>
+          <circle cx="268" cy="40" r="12" fill="#e8ecf4"/><text x="268" y="45" text-anchor="middle">3</text>
+          <circle cx="322" cy="85" r="12" fill="#e8ecf4"/><text x="322" y="90" text-anchor="middle">4</text>
+          <circle cx="181.6" cy="165" r="12" fill="#e8ecf4"/><text x="181.6" y="170" text-anchor="middle">5</text>
+        </g>
+      </svg>
+      <ol>
+        <li><strong>Tile (leaf):</strong> one item. Its area is its share of the total.</li>
+        <li><strong>Group (branch):</strong> an outlined box holding its items. Its area is their sum.</li>
+        <li><strong>Label:</strong> name and value. Only big tiles have room.</li>
+        <li><strong>Unlabeled tile:</strong> too small for text. Needs a tooltip or table.</li>
+        <li><strong>Gaps and borders:</strong> they make the groups readable.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>How to read it</h2>
+      <ol>
+        <li><strong>Find the total and unit.</strong> What does the whole rectangle add up to?</li>
+        <li><strong>Read the groups first.</strong> Which outlined boxes take the most room?</li>
+        <li><strong>Then the tiles inside.</strong> Which item dominates each group?</li>
+        <li><strong>Describe shares, not values.</strong> "Almost a third" is a good read; exact numbers belong in the table.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Design checklist</h2>
+      <ul class="check">
+        <li>Parts of one meaningful total, no negatives</li>
+        <li>More than about 10 parts</li>
+        <li>Items grouped, with gaps or outlines between groups</li>
+        <li>Name and value on every tile with room</li>
+        <li>Color marks groups or one highlight, not every tile</li>
+        <li>Tiles close to square; tiny items grouped or hoverable</li>
+        <li>Title states the takeaway; data table available</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card warn">
+    <h2>Watch out: area is hard to judge</h2>
+    <p><strong>People can't rank similar tiles.</strong> Area is one of the least accurate encodings (Cleveland and McGill, 1984). In the example, $240, $250 and $260 tiles in three groups can't be put in order by eye. <strong>Layouts move tiles.</strong> Squarified layouts place tiles by size, so one changed number can reshuffle the chart. Label values, highlight one tile and use bars for ranking.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Do and don't</h2>
+      <div class="dodont">
+        <div class="do"><h3>✓ Do</h3><ul><li>Show how a total breaks down</li><li>Group items into categories</li><li>Label values on the tiles</li><li>Save orange for one tile</li></ul></div>
+        <div class="dont"><h3>✕ Don't</h3><ul><li>Give every tile its own color</li><li>Use negative values or averages</li><li>Ask readers to rank similar tiles</li><li>Nest more than 3 levels</li></ul></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Use instead</h2>
+      <table>
+        <tr><th>If you need</th><th>Use</th></tr>
+        <tr><td>Ranking or exact values</td><td>Sorted bar chart</td></tr>
+        <tr><td>5 parts or fewer</td><td>Stacked bar or pie</td></tr>
+        <tr><td>Clear levels</td><td>Sunburst or indented table</td></tr>
+        <tr><td>Negative values</td><td>Waterfall or bar chart</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <footer><span>Full guide, live examples and dataset: <b>jdegbau.com/blog/treemap-chart/</b></span><span>Next: waterfall charts</span></footer>
+</main>
+</body>
+</html>

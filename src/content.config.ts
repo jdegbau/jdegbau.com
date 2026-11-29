@@ -153,7 +153,7 @@ const blog = defineCollection({
        * Without it, the post gets its topic's default scene.
        */
       cover: coverSchema.optional(),
-      /** Optional: real numbers for a chart cover (trend, compare, funnel, histogram, radar). Same as `data` on a chart scene. */
+      /** Optional: real numbers for a chart cover (trend, compare, funnel, histogram, radar, hierarchy). Same as `data` on a chart scene. */
       cover_data: z.array(z.number()).min(3).max(24).optional(),
       /** Optional: any text; change it to redraw the cover with different made-up data. */
       cover_seed: z.string().optional(),

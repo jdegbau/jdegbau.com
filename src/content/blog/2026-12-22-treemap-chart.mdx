@@ -1,0 +1,396 @@
+---
+title: "Treemaps: What They Are, When to Use One, and How to Read It"
+seo_title: "What Is a Treemap Chart? When to Use One and How to Read It"
+slug: treemap-chart
+topic: dataviz
+excerpt: "A treemap splits one rectangle into tiles sized by value, nested by group, so you can see a whole and its parts at every level. Here's how to read one, when it works, why it's bad at ranking, and when a bar chart is the better pick."
+series: Chart by Chart
+seriesOrder: 3
+tags: [data visualization, treemap, chart types, hierarchy, reporting]
+keywords: [treemap, treemap chart, what is a treemap, how to read a treemap, when to use a treemap]
+cover:
+  scene: chart
+  kind: hierarchy
+  data: [2270, 1170, 790, 750, 470, 400, 150]
+faq:
+  - question: What is the difference between a treemap and a pie chart?
+    answer: '<p>Both show parts of a whole. A pie chart shows one level with a handful of slices. A treemap shows dozens of parts, nested in groups, and uses the space better because rectangles pack edge to edge. With five parts or fewer, a pie or a simple bar chart is easier to read. Past that, a treemap holds up better.</p>'
+  - question: What is the difference between a treemap and a sunburst chart?
+    answer: '<p>They show the same kind of data: a hierarchy where every part has a size. A treemap nests rectangles inside each other. A sunburst stacks rings, with the top level in the middle and each level further out. Sunbursts make the levels easier to see. Treemaps fit more items in the same space and make it easier to compare sizes.</p>'
+  - question: Can a treemap show negative values?
+    answer: '<p>No. A tile''s area is its value, and an area can''t be negative (a value of zero gets no tile at all). For profit and loss, or anything that can go below zero, use a bar chart or a waterfall chart.</p>'
+  - question: What does color mean in a treemap?
+    answer: '<p>Whatever you decide it means, so say it in a legend or the title. Color usually marks the group a tile belongs to, highlights the one tile the story is about, or shows a second measure. Stock market maps are the classic example of that last one: tile size is a company''s market value and color is how far its price moved today.</p>'
+  - question: How many items can a treemap have?
+    answer: '<p>More than most charts. A treemap can hold hundreds of tiles, which is why disk space tools use them. But only the big tiles get readable labels. If readers need to find and read every item, keep it to a few dozen, group the small ones into "Other", or let them hover for details.</p>'
+  - question: Who invented the treemap?
+    answer: '<p>Ben Shneiderman, at the University of Maryland''s Human-Computer Interaction Lab, in the early 1990s. Fourteen people in the lab shared one hard disk, and he wanted to see who was using all the space. The first paper on it, by Brian Johnson and Shneiderman, came out in 1991.</p>'
+---
+
+import SummaryCard from '../../components/SummaryCard.astro';
+import ChartPlayground from '../../components/ChartPlayground.astro';
+import AnnotatedFigure from '../../components/AnnotatedFigure.astro';
+import Steps from '../../components/Steps.astro';
+import Callout from '../../components/Callout.astro';
+import DownloadCard from '../../components/DownloadCard.astro';
+
+export const budget = {
+  Housing: { Rent: 1850, Utilities: 240, 'Internet & phone': 160, 'Renters insurance': 20 },
+  Food: { Groceries: 720, 'Eating out': 380, Coffee: 70 },
+  Transport: { 'Car payment': 420, Gas: 170, 'Car insurance': 140, 'Parking & transit': 60 },
+  Savings: { Retirement: 500, 'Emergency fund': 250 },
+  Fun: { Travel: 220, Hobbies: 120, Gifts: 75, Streaming: 55 },
+  Health: { 'Health insurance': 260, 'Doctor & pharmacy': 90, Gym: 50 },
+  Personal: { Clothing: 90, 'Haircuts & care': 60 },
+};
+
+export const total = Object.values(budget).flatMap(Object.values).reduce((a, b) => a + b, 0);
+export const share = (value) => `${((value / total) * 100).toFixed(1)}%`;
+export const leaves = Object.entries(budget).flatMap(([group, items]) => Object.entries(items).map(([item, value]) => ({ group, item, value })));
+export const groupTotals = Object.entries(budget).map(([group, items]) => ({ group, value: Object.values(items).reduce((a, b) => a + b, 0) }));
+
+export const orange = 'var(--jdb-orange-500)';
+export const ink = '#0a1526';
+export const tile = '#2b4a74';
+export const highlight = (names) => (entry) => (names.includes(entry.item ?? entry.group) ? { ...entry, color: orange, labelColor: ink } : entry);
+
+export const treemap = (tree, groups = ['group', 'item'], extra = {}) => ({
+  // One dataset shape for every treemap on the page; `tree` and `groups` change.
+  label: 'Monthly spending',
+  tree,
+  key: 'value',
+  groups,
+  backgroundColor: tile,
+  groupColor: '#0f1f38',
+  borderColor: 'rgba(139, 151, 176, 0.45)',
+  borderWidth: 1,
+  borderRadius: 3,
+  spacing: 2,
+  captions: { display: true, color: '#e8ecf4', padding: 6, font: { size: 13, weight: 'bold' } },
+  labels: { display: true, color: '#e8ecf4', overflow: 'hidden', padding: 6, align: 'left', position: 'top', font: { size: 12 } },
+  format: { prefix: '$' },
+  ...extra,
+});
+
+export const example = treemap(leaves.map(highlight(['Rent'])));
+export const groupsOnly = treemap(groupTotals.map(highlight(['Housing'])), ['group']);
+
+export const closeCall = ['Health insurance', 'Emergency fund', 'Utilities'];
+export const rankTree = treemap(leaves.map(highlight(closeCall)), ['group', 'item'], { labels: { display: false } });
+export const sorted = [...leaves].sort((a, b) => b.value - a.value);
+export const bars = {
+  type: 'bar',
+  data: {
+    labels: sorted.map((entry) => entry.item),
+    datasets: [{ label: 'Monthly spending ($)', data: sorted.map((entry) => entry.value), backgroundColor: sorted.map((entry) => (closeCall.includes(entry.item) ? orange : tile)), borderRadius: 3 }],
+  },
+  options: {
+    indexAxis: 'y',
+    scales: {
+      x: { display: true, grid: { color: 'rgba(139, 151, 176, 0.2)' }, ticks: { color: '#8b97b0' } },
+      y: { display: true, reverse: false, grid: { display: false }, ticks: { color: '#e8ecf4', autoSkip: false, font: { size: 12 } } },
+    },
+    plugins: { legend: { display: false } },
+  },
+};
+
+export const rainbow = ['#ff6b6b', '#f2b84b', '#4fd68a', '#4cc9f0', '#a78bfa', '#f472b6', '#fb923c', '#22d3ee', '#facc15', '#34d399', '#60a5fa'];
+export const cluttered = treemap(leaves, ['item'], {
+  colorBy: 'item',
+  colors: Object.fromEntries(leaves.map((entry, i) => [entry.item, rainbow[i % rainbow.length]])),
+  groupColor: undefined,
+  borderWidth: 0,
+  borderRadius: 0,
+  spacing: 0,
+  captions: { display: false },
+  labels: { display: true, color: '#0a1526', overflow: 'hidden', padding: 4, font: { size: 11 } },
+});
+
+export const treemapOptions = { plugins: { legend: { display: false } } };
+
+export const dataTable = {
+  columns: ['Group', 'Item', 'Monthly ($)', 'Share of total'],
+  rows: leaves.map((entry) => [entry.group, entry.item, entry.value, share(entry.value)]),
+};
+
+export const groupTable = {
+  columns: ['Group', 'Monthly ($)', 'Share of total'],
+  rows: groupTotals.map((entry) => [entry.group, entry.value, share(entry.value)]),
+};
+
+Treemaps are the chart people reach for when a pie chart runs out of slices. They're also one of the hardest charts to read precisely.
+
+A treemap splits one rectangle into smaller rectangles, called tiles, and sizes each tile by its value. Tiles that belong together sit inside a bigger rectangle for their group. So you see the whole, the groups and the items in one picture: what takes up the most room, at every level.
+
+Let's cover what a treemap is, how to read one, when it works and its biggest flaw (comparing tiles that aren't next to each other). Then we'll get into the common mistakes and when a bar chart does the job better. The example is a household's monthly budget, and you can download the data at the end.
+
+<SummaryCard
+  title="Treemap"
+  definition="A rectangle split into tiles sized by value and nested by group, so you can see how a whole breaks down at every level."
+  items={[
+    { label: 'Use it when', value: 'You show parts of a whole with many items (15 or more), usually grouped into categories.', tone: 'good' },
+    { label: 'Avoid it when', value: 'Readers need to rank items or read exact values, the data has negatives, or you have five parts or fewer.', tone: 'bad' },
+    { label: 'Best alternative', value: 'A <strong>sorted bar chart</strong> for ranking, a <strong>stacked bar</strong> for a few parts, a <strong>sunburst</strong> to show the levels.', tone: 'neutral' },
+  ]}
+/>
+
+## What is a treemap?
+
+The short answer is: a chart where area means value and nesting means hierarchy. Every tile is one item, every outlined box is a group of items, and the whole rectangle is the total. It answers one question: "What makes up this total, and which parts are biggest?"
+
+It has five parts:
+
+<AnnotatedFigure
+  title="Every treemap has the same five parts"
+  caption="A household's $6,000 monthly budget, in seven groups and 22 items"
+  source="Example data"
+  callouts={[
+    { x: 51, y: 72, title: 'Tile (leaf)', text: 'One item. Its area is its share of the total: Retirement is $500 of $6,000, so it fills 8.3% of the chart.' },
+    { x: 60, y: 6, title: 'Group (branch)', text: "A category that holds its items' tiles. Its area is their total: Food is $1,170, or 19.5%." },
+    { x: 56, y: 12, title: 'Label', text: 'Names the tile and gives its value. Only the bigger tiles have room for one.' },
+    { x: 67, y: 25, title: 'Unlabeled tile', text: "Eating out ($380) is too narrow for its label. Small tiles need a tooltip or a data table." },
+    { x: 37.8, y: 50, title: 'Gaps and borders', text: 'The space between groups is what makes the hierarchy readable. Tiles inside one outline read as one group.' },
+  ]}
+>
+  <svg viewBox="0 0 480 330" role="img" aria-label="A treemap of a $6,000 monthly budget. Seven outlined groups, sized by spending: Housing $2,270, Food $1,170, Transport $790, Savings $750, Fun $470, Health $400 and Personal $150. Inside each group, tiles are sized by item. Rent, the largest tile at $1,850, is orange.">
+    <g font-family="inherit" font-size="11">
+      <rect x="3" y="3" width="175.6" height="324" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="8" y="16" font-weight="700" fill="#e8ecf4">Housing</text>
+      <rect x="7" y="22" width="167.6" height="244.9" rx="2" fill="#ff4d00" />
+      <text x="12" y="36" fill="#0a1526" font-weight="700">Rent</text>
+      <text x="12" y="49" fill="#0a1526">$1,850</text>
+      <rect x="7" y="268.9" width="94.9" height="54.1" rx="2" fill="#2a4670" />
+      <text x="12" y="282.9" fill="#e8ecf4">Utilities</text>
+      <text x="12" y="295.9" fill="#aab4c8">$240</text>
+      <rect x="103.9" y="268.9" width="62.6" height="54.1" rx="2" fill="#33547e" />
+      <rect x="168.5" y="268.9" width="6.1" height="54.1" rx="2" fill="#223a5e" />
+      <rect x="184.6" y="3" width="172.1" height="167.4" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="189.6" y="16" font-weight="700" fill="#e8ecf4">Food</text>
+      <rect x="188.6" y="22" width="100.2" height="144.4" rx="2" fill="#223a5e" />
+      <text x="193.6" y="36" fill="#e8ecf4">Groceries</text>
+      <text x="193.6" y="49" fill="#aab4c8">$720</text>
+      <rect x="290.8" y="22" width="61.9" height="121.6" rx="2" fill="#2a4670" />
+      <rect x="290.8" y="145.6" width="61.9" height="20.8" rx="2" fill="#33547e" />
+      <rect x="362.7" y="3" width="114.3" height="167.4" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="367.7" y="16" font-weight="700" fill="#e8ecf4">Transport</text>
+      <rect x="366.7" y="22" width="106.3" height="75.8" rx="2" fill="#223a5e" />
+      <text x="371.7" y="36" fill="#e8ecf4">Car payment</text>
+      <text x="371.7" y="49" fill="#aab4c8">$420</text>
+      <rect x="366.7" y="99.8" width="47.7" height="66.6" rx="2" fill="#2a4670" />
+      <text x="371.7" y="113.8" fill="#e8ecf4">Gas</text>
+      <text x="371.7" y="126.8" fill="#aab4c8">$170</text>
+      <rect x="416.5" y="99.8" width="56.5" height="46" rx="2" fill="#33547e" />
+      <rect x="416.5" y="147.8" width="56.5" height="18.6" rx="2" fill="#223a5e" />
+      <rect x="184.6" y="176.4" width="120.4" height="150.6" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="189.6" y="189.4" font-weight="700" fill="#e8ecf4">Savings</text>
+      <rect x="188.6" y="195.4" width="112.4" height="84.4" rx="2" fill="#223a5e" />
+      <text x="193.6" y="209.4" fill="#e8ecf4">Retirement</text>
+      <text x="193.6" y="222.4" fill="#aab4c8">$500</text>
+      <rect x="188.6" y="281.8" width="112.4" height="41.2" rx="2" fill="#2a4670" />
+      <text x="193.6" y="295.8" fill="#e8ecf4">Emergency fund</text>
+      <text x="193.6" y="308.8" fill="#aab4c8">$250</text>
+      <rect x="311" y="176.4" width="73.2" height="150.6" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="316" y="189.4" font-weight="700" fill="#e8ecf4">Fun</text>
+      <rect x="315" y="195.4" width="65.2" height="58.7" rx="2" fill="#223a5e" />
+      <text x="320" y="209.4" fill="#e8ecf4">Travel</text>
+      <text x="320" y="222.4" fill="#aab4c8">$220</text>
+      <rect x="315" y="256.1" width="65.2" height="31.1" rx="2" fill="#2a4670" />
+      <rect x="315" y="289.2" width="36.8" height="33.8" rx="2" fill="#33547e" />
+      <rect x="353.8" y="289.2" width="26.4" height="33.8" rx="2" fill="#223a5e" />
+      <rect x="390.3" y="176.4" width="86.7" height="107.9" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="395.3" y="189.4" font-weight="700" fill="#e8ecf4">Health</text>
+      <rect x="394.3" y="195.4" width="78.7" height="54.5" rx="2" fill="#223a5e" />
+      <rect x="394.3" y="251.9" width="49.9" height="28.4" rx="2" fill="#2a4670" />
+      <rect x="446.2" y="251.9" width="26.8" height="28.4" rx="2" fill="#33547e" />
+      <rect x="390.3" y="290.3" width="86.7" height="36.7" rx="4" fill="#152a49" stroke="#8b97b0" stroke-opacity=".5" />
+      <text x="395.3" y="303.3" font-weight="700" fill="#e8ecf4">Personal</text>
+      <rect x="394.3" y="309.3" width="46.4" height="13.7" rx="2" fill="#223a5e" />
+      <rect x="442.7" y="309.3" width="30.3" height="13.7" rx="2" fill="#2a4670" />
+    </g>
+  </svg>
+</AnnotatedFigure>
+
+Two Gestalt principles are why the groups read as groups. Common region: tiles inside one outline read as one group, even with nothing else tying them together. And proximity: the gaps between groups are wider than the gaps inside them. Take the outlines and gaps away and you've got a mosaic, not a hierarchy.
+
+Treemaps started with a full hard drive. In the early 1990s, Ben Shneiderman's lab at the University of Maryland had 14 people sharing one disk, and he wanted to see who was using all the space. Disk space tools still use treemaps for exactly that job.
+
+## Example: where a $6,000 monthly budget goes
+
+Let's say a household takes home $6,000 a month and you've sorted every expense into seven groups. Hover a tile to see its value, or flip the toggle to see the groups only. "View the data" has the full table.
+
+<ChartPlayground
+  id="treemap-example"
+  type="treemap"
+  plugins={['treemap']}
+  height={460}
+  data={{ datasets: [example] }}
+  options={treemapOptions}
+  controls={[{ label: 'Show the groups only', patch: { data: { datasets: [groupsOnly] } } }]}
+  title="Housing takes 38% of the budget, and rent alone is more than all food spending"
+  dek="A household's $6,000 monthly budget: tiles sized by spending, grouped by category"
+  source="Example data"
+  alt="Treemap of a $6,000 monthly budget in seven groups. Housing is the largest group at $2,270 (38%), and its Rent tile, in orange, is the largest item at $1,850. Then Food $1,170 (groceries $720, eating out $380, coffee $70), Transport $790, Savings $750, Fun $470, Health $400 and Personal $150."
+  table={dataTable}
+/>
+
+The numbers are example data, but the shape is typical: one giant tile and a long tail of small ones. Rent is $1,850. All of Food is $1,170. That's the kind of thing a treemap shows in a second and a table makes you work for.
+
+## How do you read a treemap?
+
+Biggest to smallest, outside in. Four steps:
+
+<Steps label="How to read a treemap">
+
+1. **Find the total and the unit.** The whole rectangle is 100% of something. Here it's $6,000 of monthly spending. Check the title or legend so you know what a tile's area stands for.
+2. **Read the groups first.** Look at the outlined boxes before the tiles inside them. Housing takes over a third of the chart. Food is about half its size, and Transport and Savings are close to tied (13% and 12.5%).
+3. **Then read the tiles inside each group.** Rent fills most of Housing. Inside Food, Groceries is about twice the size of Eating out. Big tiles have labels; hover the small ones.
+4. **Describe the share, not the exact value.** "Rent is almost a third of the budget" is a good read. "Car insurance is $140" is a read for the table. Treemaps show proportions well and exact numbers badly.
+
+</Steps>
+
+Step 4 is where most people get tripped up. Your eye is good at "that's huge" and "that's tiny"... and not much in between.
+
+<Callout type="warning" title="People are bad at judging area">
+
+In 1984, William Cleveland and Robert McGill tested how accurately people read different chart encodings. Position along a shared scale came out on top, then length. Area came in near the bottom. That's the treemap's whole encoding. So if two tiles are within 10 or 20% of each other, most readers can't tell which one is bigger.
+
+</Callout>
+
+## Why can't you rank the tiles?
+
+Because tiles of similar size have different shapes and sit in different places. Three of the tiles below are orange. Their values are within $20 of each other. Which one is biggest? Which is smallest? Make your guess, then flip the toggle.
+
+<ChartPlayground
+  id="treemap-ranking"
+  type="treemap"
+  plugins={['treemap']}
+  height={540}
+  data={{ datasets: [rankTree] }}
+  options={treemapOptions}
+  controls={[{ label: 'Show as a sorted bar chart', patch: bars }]}
+  title="Three items within $20 of each other: easy to rank as bars, almost impossible as tiles"
+  dek="The same 22 expenses as a treemap and as a sorted bar chart; the three orange items are $240, $250 and $260"
+  source="Example data"
+  alt="Two views of the same budget. As a treemap, the three orange tiles (Health insurance $260, Emergency fund $250 and Utilities $240) are in three different groups with different shapes, so their order isn't visible. As a sorted horizontal bar chart, the three orange bars sit next to each other in order."
+  table={dataTable}
+/>
+
+The answer: Health insurance ($260), then Emergency fund ($250), then Utilities ($240). As tiles, one is wide and short, one is close to square and they're in three different groups. As bars, they line up on one baseline and the order is obvious.
+
+The layout makes this worse. Most tools use a squarified layout (from a 2000 paper by Mark Bruls, Kees Huizing and Jarke van Wijk), which keeps tiles close to square so they're easier to see and click. The trade-off: it places tiles by size, not by any order you choose. Change one number and the tiles can jump to new spots, which is rough for a monthly report. The original "slice and dice" layout keeps your order, but it turns small items into thin slivers.
+
+You can't fix this flaw, but you can work around it:
+
+- **Label the values.** Put the number (or the share) on every tile that has room, so readers don't have to judge area at all.
+- **Highlight the tile that matters.** One orange tile in a field of navy tells the reader where to look.
+- **Keep the order stable.** For reports that repeat, use an ordered layout or sort groups the same way every time, so tiles don't move between versions.
+
+## When should you use a treemap?
+
+When the story is "what makes up this total," with a lot of parts and some kind of grouping. A few places that fits:
+
+- **Budgets and spending.** A household budget, a company's costs by department and line item, or a government budget by agency and program.
+- **Markets and portfolios.** Stock market maps, where each company is a tile sized by market value, grouped by sector and colored by today's price change.
+- **Storage and files.** Disk space by folder and file, or a code base by module and file size.
+- **Website content.** Pageviews by site section and page, or a content inventory by topic and word count.
+- **Science and public data.** Species counts by family and genus, or exports by industry and product.
+
+In each case, the parts add up to a meaningful total, there are too many of them for a pie chart, and readers care more about the big picture than about the exact gap between two small items.
+
+## When shouldn't you use a treemap?
+
+More often than you'd guess from how often they show up in dashboards. Skip the treemap when:
+
+- **Readers need to rank or compare items.** Use a sorted bar chart. Bars share a baseline, so even small differences are visible.
+- **You have five parts or fewer.** A treemap with three tiles is just a fancy split rectangle. Use a bar chart, a stacked bar or (if you have to) a pie.
+- **The values can be negative.** A tile can't have negative area. Use a bar chart or a waterfall chart for profit and loss.
+- **The parts don't add up to a total.** Averages, rates and scores can't be stacked into one rectangle. Satisfaction scores by team aren't parts of anything.
+- **You need to show change over time.** Use a line chart, or a stacked area chart for a mix over time. Two treemaps side by side are hard to compare because the tiles move.
+- **The hierarchy is the point.** If you want readers to follow levels (region, then country, then city), a sunburst or an indented table shows the structure more clearly.
+
+## The most common mistake: a color for every tile
+
+Most treemaps that fail treat color as decoration. Flip the toggle to see the same budget with every tile in its own color, no groups, no gaps and labels squeezed in wherever they fit.
+
+<ChartPlayground
+  id="treemap-makeover"
+  type="treemap"
+  plugins={['treemap']}
+  height={460}
+  data={{ datasets: [example] }}
+  options={treemapOptions}
+  controls={[{ label: 'Show the cluttered version', patch: { data: { datasets: [cluttered] } } }]}
+  title="Groups, gaps and one highlight beat a color for every tile"
+  dek="The cluttered version drops the groups and gives each of the 22 expenses its own color"
+  source="Example data"
+  alt="Two versions of the budget treemap. The clean version groups the 22 expenses into seven outlined categories, uses one navy color for every tile and highlights Rent in orange. The cluttered version has no groups or gaps and gives every tile a different bright color, so colors repeat and nothing stands out."
+  table={dataTable}
+/>
+
+Where's Housing? In the cluttered version you can't tell. With 22 tiles and 11 colors, colors repeat, so two unrelated tiles look like a pair. And nothing stands out because everything does. The clean version uses the gaps and outlines to show groups, keeps every tile one color and saves orange for the one tile the title is about.
+
+## Other mistakes to avoid
+
+- **Too many levels.** Two levels (groups and items) is easy. Three is about the limit for most readers. Past that, use a sunburst or let readers click into a group.
+- **No values on the tiles.** Without numbers, readers have to judge area, which is the one thing people are bad at. Label every tile that has room.
+- **Rainbow color for a measure.** If color shows a second measure (like price change), use one or two hues that run light to dark, not a rainbow. And add a legend.
+- **Tiny tiles nobody can read.** Group items under 1% of the total into "Other", or make sure hover and the data table cover them.
+- **Thin slivers.** Long, skinny tiles are hard to compare and hard to label. Use a squarified layout, or fewer items.
+
+## Design checklist
+
+Before you share a treemap, check that:
+
+- [ ] The values are parts of one meaningful total, with no negatives.
+- [ ] There are enough parts to need a treemap (more than about 10).
+- [ ] Items are grouped, with gaps or outlines between groups.
+- [ ] Every tile with room shows its name and value (or share).
+- [ ] Color either marks groups or one highlight, not every tile.
+- [ ] Tiles are close to square, and small items are grouped or easy to hover.
+- [ ] The title states the takeaway, and the data table is one click away.
+
+## Variations
+
+- **Nested treemap.** The version on this page: groups drawn as outlined boxes with a caption, tiles inside. It's the default for anything with categories.
+- **Treemap with a color scale.** Size shows one measure and color shows another. Martin Wattenberg's Map of the Market for SmartMoney (1998) did this for stocks: size was market value and color was the day's price change. Most stock heat maps still copy it.
+- **Sunburst.** The same hierarchy drawn as rings: the top level in the center, each level further out. Easier to follow the levels, harder to compare sizes.
+- **Voronoi treemap.** Tiles are irregular polygons instead of rectangles, often inside a circle. It looks organic, but it's even harder to compare areas.
+- **Mosaic (Marimekko) chart.** Column widths show one split and heights show another, so it compares two categories at once. A treemap only has one.
+
+## Alternatives: which chart instead?
+
+| If you need to… | Use | Why |
+| --- | --- | --- |
+| Rank items or compare exact values | Sorted bar chart | Lengths on a shared baseline are easier to compare than areas. |
+| Show a few parts of a whole (5 or fewer) | Stacked bar or pie chart | Fewer pieces, simpler picture. |
+| Make the levels of a hierarchy clear | Sunburst or indented table | Each level gets its own ring or indent. |
+| Show values that can go negative | Waterfall or bar chart | Bars can go below zero; tiles can't. |
+| Show a mix changing over time | Stacked area or stacked bar chart | Time runs left to right, and parts keep their place. |
+
+The quickest test is one question: does the reader need to see the total broken down, or compare the pieces? Broken down, especially with groups, is a treemap. Comparing... use bars.
+
+## Accessibility
+
+- **Alt text formula:** chart type, what the total is, the groups with their values or shares, then the one tile the story is about. The alt text on the example chart above follows it.
+- **Don't rely on color alone.** Groups are marked by outlines and gaps, not just color, so the structure still reads in greyscale or for color-blind readers.
+- **Offer the table.** Every chart on this page has a "View the data" table. Small tiles have no labels, and a screen reader can't read a canvas, so the table is how everyone gets every value.
+
+<DownloadCard
+  title="Treemap cheat sheet and example dataset"
+  description="A one-page cheat sheet (anatomy, how to read it, checklist, dos and don'ts), plus the monthly budget used in the charts above."
+  files={[
+    { label: 'Download the cheat sheet', href: '/assets/downloads/treemap-chart-cheat-sheet.pdf', format: 'PDF', size: '57 KB' },
+    { label: 'Cheat sheet as an image', href: '/assets/downloads/treemap-chart-cheat-sheet.png', format: 'PNG', size: '590 KB' },
+    { label: 'Download the dataset', href: '/assets/downloads/treemap-example-budget.csv', format: 'CSV', size: '1 KB' },
+  ]}
+/>
+
+## Recap
+
+- A treemap shows a total broken into parts: area is value, and nesting is hierarchy.
+- Read it outside in: the total, then the groups, then the tiles inside them.
+- It shows shares well and exact values badly, so label the tiles and NEVER ask readers to rank similar ones.
+- Use gaps and outlines for groups, one color for tiles and one highlight for the story.
+- Use bars for ranking, a stacked bar for a few parts and a sunburst when the levels matter.
+
+Next in the Chart by Chart series: waterfall charts. Missed the earlier ones? Read [Sankey charts](/blog/sankey-chart/) and [radar charts](/blog/radar-chart/). For more chart types and when each fits, see the [SEO data visualization guide](/blog/seo-data-visualization-guide/).

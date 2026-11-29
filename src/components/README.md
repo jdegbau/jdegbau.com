@@ -292,7 +292,7 @@ Every cover keeps one look: navy panels on graph paper, one orange mark with a s
 | `timeline` | Events over time: sessions, hits, crawls, a cutoff | `ticks` (axis labels), `marker` (label on the orange line), `marker_at` (0.15–0.85) |
 | `document` | Articles, outlines, briefs, content strategy | `file`, `title`, `headings` (up to 7), `highlight` (index, from 0), `note` |
 | `checklist` | Steps, audits, requirements | `title`, `items` (up to 6), `highlight` (index, from 0; items before it show as done), `note` |
-| `chart` | Posts about data, or with a real chart in them | `kind` (one of the 14 charts below), `data` (3–24 real numbers) |
+| `chart` | Posts about data, or with a real chart in them | `kind` (one of the 15 charts below), `data` (3–24 real numbers; drawn to scale by `trend`, `compare`, `funnel`, `histogram`, `radar` and `hierarchy`) |
 | `custom` | Bespoke: nothing above fits, so the picture is drawn by hand | `art` (file in `src/content/covers/`, default the slug), `frame`, `title`, `focus`, `note` |
 | `image` | Bespoke: a photo, screenshot, or illustration that belongs to the post | `src`, `tone`, `frame`, `title`, `focus`, `mark`, `mark_size`, `note` |
 
@@ -517,6 +517,7 @@ Notes:
 - Each control is a checkbox; when it's on, its `patch` is deep-merged into the config (objects merge, arrays replace, so patch a whole `datasets` array).
 - Config is plain JSON: no functions or scriptable options. Colors can be site tokens written as `"var(--jdb-orange-500)"`.
 - Sankey flows can take their own `color` (`{ from, to, flow, color }`) to highlight one flow against the dataset's `colorFrom`/`colorTo`. A node takes the color of the last flow listed into or out of it, so list a highlighted flow before its neighbors to keep the nodes neutral.
+- Treemap datasets (`tree`, `key`, `groups`) take JSON stand-ins for the plugin's functions: `colors` (a map from a value of the `colorBy` field to a color, e.g. one per group), `groupColor` (the parent rectangles behind each group's tiles), a tree item's own `color` and `labelColor` (to highlight one tile), and `format: { prefix?, suffix? }` (values in labels, group captions and tooltips, e.g. "$1,850"; needs `labels`/`captions` objects on the dataset).
 - Chart.js 4.6.1 and plugins load once per page from jsDelivr with SRI, lazily when the chart nears the viewport. The site's dark theme defaults are applied, and animation is off for `prefers-reduced-motion`.
 - To upgrade a library, edit the pinned URL and hash in `src/lib/chart-loader.ts` (instructions are in the file).
 - `table` adds a "View the data" panel for screen readers, and as a fallback if the chart can't load.

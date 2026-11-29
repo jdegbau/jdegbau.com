@@ -186,7 +186,50 @@ function search(rand, id) {
   return glow(id, P.x + 24, P.y + hi * rowH + 32, 170) + out;
 }
 
-function hierarchy(rand, id) {
+/** Squarified treemap layout (Bruls, Huizing and van Wijk, 2000): values → [x, y, w, h], largest first. */
+function squarify(values, x, y, w, h) {
+  const total = values.reduce((a, b) => a + b, 0) || 1;
+  const areas = [...values].sort((a, b) => b - a).map((v) => (v * w * h) / total);
+  const out = [];
+  let box = { x, y, w, h };
+  let row = [];
+  const worst = (list, side) => {
+    const sum = list.reduce((a, b) => a + b, 0);
+    return Math.max((side * side * Math.max(...list)) / (sum * sum), (sum * sum) / (side * side * Math.min(...list)));
+  };
+  const place = (list) => {
+    const sum = list.reduce((a, b) => a + b, 0);
+    if (box.w >= box.h) {
+      const cw = sum / box.h;
+      let cy = box.y;
+      for (const a of list) { out.push([box.x, cy, cw, a / cw]); cy += a / cw; }
+      box = { x: box.x + cw, y: box.y, w: box.w - cw, h: box.h };
+    } else {
+      const ch = sum / box.w;
+      let cx = box.x;
+      for (const a of list) { out.push([cx, box.y, a / ch, ch]); cx += a / ch; }
+      box = { x: box.x, y: box.y + ch, w: box.w, h: box.h - ch };
+    }
+  };
+  for (const a of areas) {
+    const side = Math.min(box.w, box.h);
+    if (!row.length || worst([...row, a], side) <= worst(row, side)) row.push(a);
+    else { place(row); row = [a]; }
+  }
+  if (row.length) place(row);
+  return out;
+}
+
+function hierarchy(rand, id, data) {
+  // Real numbers: a squarified treemap where the largest share is orange.
+  if (data) {
+    const rects = squarify(data.filter((v) => v > 0), P.x, P.y - 40, P.w, P.h + 80);
+    const gap = 10;
+    const shades = [C.ink, 'rgba(51,84,126,0.8)', C.inkSoft];
+    const out = rects.map(([x, y, w, h], i) => `<rect x="${r1(x + gap / 2)}" y="${r1(y + gap / 2)}" width="${r1(Math.max(0, w - gap))}" height="${r1(Math.max(0, h - gap))}" rx="8" fill="${i === 0 ? C.accent : shades[i % 3]}"/>`).join('');
+    const [hx, hy, hw, hh] = rects[0];
+    return glow(id, hx + hw / 2, hy + hh / 2, 240) + out;
+  }
   // Slice-and-dice treemap with seeded proportions.
   const rects = [];
   const split = (x, y, w, h, depth) => {
@@ -527,7 +570,7 @@ function radar(rand, id, data) {
 const DRAW = { trend, compare, search, hierarchy, code, measure, flow, part, scatter, funnel, heatmap, slope, dumbbell, histogram, radar };
 
 // Where the story sits, so a narrow crop keeps it in view.
-const FOCUS = { trend: 'xMaxYMid', scatter: 'xMaxYMid', search: 'xMinYMid', code: 'xMinYMid', slope: 'xMaxYMid' };
+const FOCUS = { trend: 'xMaxYMid', scatter: 'xMaxYMid', search: 'xMinYMid', code: 'xMinYMid', slope: 'xMaxYMid', hierarchy: 'xMinYMid' };
 
 /** The topic's signature chart (its icon). */
 export function topicKind(topic) {
@@ -594,7 +637,7 @@ export function assignCovers(posts) {
  *   seed   — usually the post slug; same seed, same picture.
  *   cover  — a scene object (see cover-scenes.mjs) or a chart kind.
  *   kind, data — shorthand for a chart cover: one of KINDS, and real
- *           numbers from the post (trend, compare, funnel, histogram, radar).
+ *           numbers from the post (trend, compare, funnel, histogram, radar, hierarchy).
  *   title  — accessible name; omit for a decorative cover.
  *   aspect — width/height of the box the cover fills, when narrower than 16:9.
  *   mode   — `extend` (default) grows the canvas taller so the whole picture

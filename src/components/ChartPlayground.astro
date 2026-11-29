@@ -184,6 +184,56 @@ const payload = { config, plugins, patches: controls.map((control) => control.pa
     return config;
   };
 
+  // Treemap colors and labels are functions in the plugin, so JSON configs
+  // describe them instead: `colors` maps a value of the `colorBy` field (e.g.
+  // each group) to a color, a tree item's own `color` wins (to highlight one
+  // tile), and `format: { prefix, suffix }` dresses the values in labels,
+  // group captions and tooltips (e.g. "$1,850").
+  const applyTreemapStyles = (config: Record<string, any>) => {
+    if (config.type !== 'treemap') return config;
+    for (const dataset of config.data?.datasets ?? []) {
+      const { colors, colorBy, format } = dataset;
+      const item = (ctx: { raw?: { _data?: Record<string, any> } }) => {
+        const data = ctx.raw?._data;
+        return data?.children?.length === 1 ? { ...data, ...data.children[0] } : data;
+      };
+      const levels = Math.max(0, (dataset.groups?.length ?? 1) - 1);
+      const isGroup = (ctx: any) => typeof ctx.raw?.l === 'number' && ctx.raw.l < levels;
+      const has = (key: string) => dataset.tree?.some((entry: unknown) => isObject(entry) && key in entry);
+      if (colors || dataset.groupColor || has('color')) {
+        const base = dataset.backgroundColor;
+        dataset.backgroundColor = (ctx: any) => {
+          if (dataset.groupColor && isGroup(ctx)) return dataset.groupColor;
+          const data = item(ctx);
+          return data?.color ?? (colorBy && colors?.[data?.[colorBy]]) ?? (typeof base === 'function' ? base(ctx) : base);
+        };
+      }
+      // A highlighted tile can set its own `labelColor` (dark text on orange).
+      if (dataset.labels && has('labelColor')) {
+        const base = dataset.labels.color;
+        dataset.labels.color = (ctx: any) => (isGroup(ctx) ? base : item(ctx)?.labelColor ?? base);
+      }
+      if (format) {
+        const value = (v: number) => `${format.prefix ?? ''}${Number(v).toLocaleString('en-US')}${format.suffix ?? ''}`;
+        const name = (raw: any) => raw?.g || raw?._data?.label || '';
+        if (dataset.labels) dataset.labels.formatter = (ctx: any) => [name(ctx.raw), value(ctx.raw.v)];
+        if (dataset.captions) dataset.captions.formatter = (ctx: any) => `${name(ctx.raw)} · ${value(ctx.raw.v)}`;
+        config.options ??= {};
+        config.options.plugins ??= {};
+        config.options.plugins.tooltip ??= {};
+        config.options.plugins.tooltip.callbacks = {
+          title: () => '',
+          label: (tip: any) => {
+            const raw = tip.dataset.data[tip.dataIndex];
+            const group = colorBy && raw?._data?.[colorBy] !== raw?.g ? raw?._data?.[colorBy] : undefined;
+            return `${group ? `${group} › ` : ''}${name(raw)}: ${value(raw.v)}`;
+          },
+        };
+      }
+    }
+    return config;
+  };
+
   const start = async (figure: HTMLElement) => {
     const source = figure.querySelector('[data-playground-config]');
     const canvas = figure.querySelector('canvas');
@@ -202,7 +252,7 @@ const payload = { config, plugins, patches: controls.map((control) => control.pa
           .filter((toggle) => toggle.checked)
           .reduce((current, toggle) => merge(current, payload.patches[Number(toggle.dataset.playgroundControl)]), structuredClone(payload.config));
         chart?.destroy();
-        chart = new Chart(canvas, applyFlowColors(resolveCssVars(config)));
+        chart = new Chart(canvas, applyTreemapStyles(applyFlowColors(resolveCssVars(config))));
       };
 
       toggles.forEach((toggle) => toggle.addEventListener('change', render));

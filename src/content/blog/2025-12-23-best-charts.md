@@ -412,6 +412,10 @@ This guide helps you:
 <li><strong>Conversion Mapping:</strong> Size = Traffic, Color = Conversion Rate</li>
 <li><strong>Crawl Budget:</strong> Size = Page Count, Color = Log File Hit Frequency</li>
 </ul>
+
+<p>
+						New to treemaps? The <a href="/blog/treemap-chart/">treemap deep dive</a> covers how to read one, why similar tiles are hard to rank, and when a bar chart works better.
+</p>
 </div>
 </div>
 </div>
