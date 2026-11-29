@@ -63,6 +63,22 @@ Setting `updated` shows "Updated …" on the post and feeds `dateModified`, `art
 
 Each post gets generated cover art in the brand's chart style: a scene (a browser, a search, a code editor, a timeline, a document, a checklist, or a chart) filled with details from the post, such as the URL parameter or code line it explains. See "Post covers" in `src/components/README.md` for how to pick and fill one, and run `npm run covers -- <slug>` to preview it. Posts without `cover` get their topic's default. `/components/` shows every cover in use. Blog cards show it, and so does the post's 1200×630 social share card (`/assets/img/og/<slug>.png`), generated at build time by `src/lib/og-cards.mjs`. The generated share images are git-ignored.
 
+Posts in the Chart by Chart series also ship a cheat sheet and a LinkedIn carousel, each written as one HTML file and rendered with the machine's Playwright:
+
+```sh
+node scripts/render-cheat-sheet.mjs radar-chart   # scripts/cheat-sheets/radar-chart.html → public/assets/downloads/radar-chart-cheat-sheet.pdf + .png
+node scripts/render-carousel.mjs radar-chart      # scripts/carousels/radar-chart.html → cover-previews/radar-chart-carousel.pdf (not committed)
+```
+
+Each episode's video is scripted in a Claude Doc ("Episode: …"), copied into `scripts/video/episodes/<name>.json` (same scenes, settings, shorts and datasets), and rendered with Playwright and ffmpeg. The player (`scripts/video/player.html`) draws every frame as a function of time, in 16:9 or 9:16, and `scripts/video/music.mjs` generates the music bed and transition sounds from the episode's seed:
+
+```sh
+node scripts/video/render.mjs radar-chart              # long-form + every short + thumbnail + chapters.txt → video-out/radar-chart/ (not committed)
+node scripts/video/render.mjs radar-chart --only main  # or a short's slug
+```
+
+To preview while editing, serve the repo root (`python3 -m http.server`) and open `/scripts/video/player.html?episode=radar-chart&play=1` (add `&format=9x16` for vertical).
+
 ## Notes
 
 - Static assets are served from `public/assets/`.

@@ -5,7 +5,7 @@ import ArticleHeader from '../../components/ArticleHeader.astro';
 import ChartTypeAssessment from '../../components/ChartTypeAssessment.astro';
 import ChartPickerQuiz from '../../components/ChartPickerQuiz.astro';
 import DataStoryBestPractices from '../../components/DataStoryBestPractices.astro';
-import FAQAccordion from '../../components/FAQAccordion.astro';
+import FAQAccordion, { FAQ_DEFAULT_TITLE } from '../../components/FAQAccordion.astro';
 import PostMeta from '../../components/PostMeta.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import QuickCompareMatrix from '../../components/QuickCompareMatrix.astro';
@@ -37,7 +37,6 @@ if (slug !== post.slug) {
 }
 
 const { Content, headings: renderedHeadings } = await render(post.entry);
-const headings = getHeadings(post, renderedHeadings);
 const seoTitle = post.seoTitle ?? post.title;
 const description = post.excerpt;
 const canonical = post.url;
@@ -48,7 +47,12 @@ const pageUrl = `${siteUrl}${canonical}`;
 // The data-viz guide gets interactive extras around its markdown.
 const isDataVizGuide = post.slug === 'seo-data-visualization-guide';
 // Post FAQs come from front matter; the same items drive the accordion and the FAQPage schema.
-const faqTitle = isDataVizGuide ? undefined : 'Frequently asked questions';
+const faqTitle = isDataVizGuide ? FAQ_DEFAULT_TITLE : 'Frequently asked questions';
+// The FAQ is rendered by this template, not the post body, so add it to the table of contents here.
+const headings = [
+  ...getHeadings(post, renderedHeadings),
+  ...(post.faq.length ? [{ level: 2, id: 'faq', text: faqTitle }] : []),
+];
 
 const schema = {
   '@context': 'https://schema.org',
@@ -125,7 +129,7 @@ const schema = {
             {isDataVizGuide && <QuickCompareMatrix />}
             <Content />
             {isDataVizGuide && <DataStoryBestPractices />}
-            {post.faq.length > 0 && <FAQAccordion items={post.faq} title={faqTitle} />}
+            {post.faq.length > 0 && <FAQAccordion id="faq" items={post.faq} title={faqTitle} />}
             {isDataVizGuide && <ChartTypeAssessment />}
             {post.series && <PostSeriesNav series={post.series} current={post.slug} />}
             <CallToAction

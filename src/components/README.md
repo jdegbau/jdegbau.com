@@ -22,7 +22,7 @@ Markdown works **inside** components.
 Leave a blank line between a component tag and the markdown inside it, as in the `Steps` example below.
 
 Front matter options handled by the post template (`src/pages/blog/[slug].astro`), so they need no import:
-- `faq`: a list of `{ question, answer }` (answers may contain simple HTML). Renders `FAQAccordion` at the end of the post and adds matching FAQPage schema.
+- `faq`: a list of `{ question, answer }` (answers may contain simple HTML). Renders `FAQAccordion` at the end of the post (anchor `#faq`, listed in the table of contents) and adds matching FAQPage schema.
 - `series` + `seriesOrder`: renders `PostSeriesNav` at the end of the post.
 
 ## Current components
@@ -74,7 +74,7 @@ Purpose: Reusable FAQ accordion for post-level or site-wide Q&A sections.
 Location: `src/components/FAQAccordion.astro`
 Notes:
 - Accepts an `items` prop with `question` and `answer` fields.
-- Optional `title`, `eyebrow`, and `lede` props set the heading text (defaults keep the data-viz guide wording). `layout="split"` puts the heading beside the questions on wide screens (built on `Section`).
+- Optional `title`, `eyebrow`, and `lede` props set the heading text (the default title is the data-viz guide's; there's no eyebrow unless you pass one). `id` sets the section's anchor. `layout="split"` puts the heading beside the questions on wide screens (built on `Section`).
 - A round +/− toggle marks each question. Answers slide open in browsers that can animate to `height: auto` and open instantly elsewhere.
 - Uses native `<details>/<summary>` for accessible, theme-consistent expansion.
 - On blog posts, prefer the `faq` front matter field: the template renders this component and the FAQPage schema from the same items.
@@ -323,7 +323,7 @@ Rules:
 
 **Defaults.** A post without `cover` gets its topic's scene (`TOPICS` in `cover-art.mjs`): SEO posts a search for their title, content posts an outline with their title, dev posts an editor, data viz and measurement posts a chart. Chart covers without a `kind` take the topic's charts in turn, oldest first, skipping the chart the previous chart post used, so neighbors don't repeat and new posts never change older covers. Made-up data is seeded from the slug; `cover_seed: anything` redraws it. `cover: funnel` (a bare chart name) and `cover_data` still work as shorthand for a chart cover.
 
-**Charts.** 14 types, each suited to a kind of story (`KIND_USES` in `cover-art.mjs`): `trend`, `compare`, `search`, `hierarchy`, `code`, `measure`, `flow`, `part`, `scatter`, `funnel`, `heatmap`, `slope`, `dumbbell`, `histogram`. `/components/` shows every cover in use, every scene, and every chart.
+**Charts.** 15 types, each suited to a kind of story (`KIND_USES` in `cover-art.mjs`): `trend`, `compare`, `search`, `hierarchy`, `code`, `measure`, `flow`, `part`, `scatter`, `funnel`, `heatmap`, `slope`, `dumbbell`, `histogram`, `radar`. `/components/` shows every cover in use, every scene, and every chart.
 
 ### Portrait
 Purpose: Josh's photo (or another photo prepared the same way) with the site's photo treatment.

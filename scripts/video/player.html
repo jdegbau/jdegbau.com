@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chart by Chart video player</title>
+<!--
+  Draws one frame of a Chart by Chart episode as a pure function of time, so a
+  renderer can step through it frame by frame (scripts/video/render.mjs).
+
+  Query: ?episode=radar-chart&format=16x9|9x16&scenes=makeover,mistakes&short=Stop%20doing%20this
+  API:   await window.ready; window.timeline -> { total, scenes:[{id,start,dur,chapter}] }; window.renderAt(seconds)
+  Open it in a browser with &play=1 to watch it in real time while editing.
+-->
+<style>
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 400; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 500; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-500-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 600; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-600-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 700; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2); }
+  @font-face { font-family: "Schibsted Grotesk"; font-weight: 800; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-800-normal.woff2); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2); }
+  /* Brand: design system "jdegbau" v2. Schibsted Grotesk for everything people read; JetBrains Mono only in the logotype.
+     One orange focal point per view (the story series); orange as text is orange-400; text on orange is navy. */
+  :root { --navy-950: #0a1526; --navy-900: #0f1f38; --navy-800: #152a49; --navy-700: #223a5e; --navy-600: #33547e;
+    --fg: #e8ecf4; --fg-dim: #aab4c8; --fg-muted: #8b97b0; --orange-500: #ff4d00; --orange-400: #ff7a3d; --on-orange: #0a1526;
+    --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.16); --good: #4fd68a; --bad: #ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--navy-950); overflow: hidden; }
+  #frame { position: relative; overflow: hidden; color: var(--fg); font-family: "Schibsted Grotesk", sans-serif; background: var(--navy-950); }
+  .f16 { width: 1920px; height: 1080px; }
+  .f9 { width: 1080px; height: 1920px; }
+  .layer { position: absolute; inset: 0; }
+  em { font-style: normal; font-weight: 700; color: var(--orange-400); }
+  .calm em { color: var(--fg); }
+  .eyebrow { font-size: 34px; font-weight: 500; color: var(--fg-muted); }
+  .chapter { position: absolute; font-size: 26px; font-weight: 500; color: var(--fg-muted); }
+  .chapter b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--navy-600); }
+  .logo { position: absolute; display: inline-flex; align-items: baseline; font-family: "JetBrains Mono", monospace; font-weight: 500; font-variant-ligatures: contextual; line-height: 1; white-space: nowrap; }
+  .logo .p { color: var(--navy-600); } .logo .w { color: var(--fg); } .logo .a { color: var(--orange-400); margin-inline: .15em; }
+  .logo .c { display: inline-block; width: .5ch; height: .85em; margin-inline: .1em; background: var(--orange-500); border-radius: 2px; transform: translateY(.08em); }
+  h1 { font-size: 120px; line-height: 1.02; font-weight: 800; letter-spacing: -0.035em; margin: 0; text-wrap: balance; }
+  h2 { font-size: 72px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; margin: 0; text-wrap: balance; }
+  .line { font-size: 50px; line-height: 1.3; font-weight: 500; color: var(--fg-dim); letter-spacing: -0.01em; }
+  .big { font-size: 96px; line-height: 1.08; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
+  .item { display: flex; gap: 32px; align-items: flex-start; font-size: 50px; line-height: 1.3; font-weight: 500; color: var(--fg-dim); margin: 0 0 40px; }
+  .icon { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 4px; display: grid; place-items: center; font-size: 36px; font-weight: 700; margin-top: 4px; border: 3px solid var(--line-strong); }
+  .icon.check { color: var(--good); }
+  .icon.mistake { color: var(--bad); }
+  .tag { display: inline-block; font-size: 28px; font-weight: 600; padding: 8px 18px; border-radius: 4px; color: var(--fg); background: var(--navy-700); }
+  .tag.ghost { background: transparent; color: var(--fg-muted); box-shadow: inset 0 0 0 2px var(--line-strong); }
+  .step { font-size: 30px; font-weight: 600; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .step b { color: var(--fg); }
+  .legend { display: flex; gap: 40px; font-size: 32px; font-weight: 500; color: var(--fg-dim); align-items: center; }
+  .key { display: inline-block; width: 56px; height: 6px; border-radius: 2px; vertical-align: middle; margin-right: 14px; background: var(--orange-500); }
+  .key.dash { background: repeating-linear-gradient(90deg, var(--fg-muted) 0 14px, transparent 14px 24px); }
+  .small { font-size: 32px; color: var(--fg-muted); line-height: 1.45; font-weight: 500; }
+  .panel { background: var(--navy-800); border-radius: 8px; box-shadow: inset 0 0 0 2px var(--line); }
+  .url { font-size: 64px; font-weight: 700; letter-spacing: -0.02em; color: var(--orange-400); }
+  .banner { position: absolute; left: 80px; font-size: 30px; font-weight: 600; color: var(--fg); background: var(--navy-800); box-shadow: inset 0 0 0 2px var(--line-strong); padding: 10px 20px; border-radius: 4px; white-space: nowrap; }
+  .f9 .line, .f9 .item { font-size: 46px; }
+</style>
+</head>
+<body>
+<div id="frame"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const vertical = params.get('format') === '9x16';
+const W = vertical ? 1080 : 1920;
+const H = vertical ? 1920 : 1080;
+const frame = document.getElementById('frame');
+frame.className = vertical ? 'f9' : 'f16';
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const prog = (t, start, d) => ease((t - start) / d);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<em>$1</em>');
+const words = (s) => String(s).replace(/\*\*/g, '').split(/\s+/).filter(Boolean).length;
+// Fade + rise in at `start`; whole-scene fade out handled by the scene wrapper.
+const rise = (t, start, d = 0.55, dist = 28) => { const p = prog(t, start, d); return `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * dist).toFixed(1)}px)`; };
+const pos = (x, y, w, extra = '') => `position:absolute;left:${x}px;top:${y}px;${w ? `width:${w}px;` : ''}${extra}`;
+
+const logo = (size, x, y, t, cursor = true, opacity = 1) => {
+  const on = !cursor ? false : Math.floor(t / 0.525) % 2 === 0;
+  return `<div class="logo" style="font-size:${size}px;left:${x}px;top:${y}px;opacity:${opacity}"><span class="p">(</span><span class="w">jdegbau</span><span class="p">)</span><span class="a">=&gt;</span><span class="p">{</span>${cursor ? `<span class="c" style="opacity:${on ? 1 : 0}"></span>` : ''}<span class="p">}</span></div>`;
+};
+
+// ---------- radar ----------
+const RAINBOW = ['#ff6b6b', '#f2b84b', '#4fd68a', '#4cc9f0', '#a78bfa'];
+const ORANGE = '#ff4d00';
+const GREY = '#8b97b0';
+
+/**
+ * opts: cx, cy, r, axes[], series[{vals, color, fill, dash, width, p, dim}], min, max,
+ * angles (per axis, radians; default evenly spaced from the top), spokes (0-1), rings (0-1),
+ * labels (font px or 0), hiAxis (index), ringHi (0-1), values (show numbers on hiAxis)
+ */
+function radar(o) {
+  const n = o.axes.length;
+  const min = o.min ?? 0, max = o.max ?? 10;
+  const angles = o.angles ?? o.axes.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / n);
+  const pt = (a, v, p = 1) => { const f = clamp((v - min) / (max - min)) * p; return [o.cx + Math.cos(a) * o.r * f, o.cy + Math.sin(a) * o.r * f]; };
+  const spokes = o.spokes ?? 1, rings = o.rings ?? 1, ringHi = o.ringHi ?? 0;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;overflow:visible">`;
+  // Rings are drawn as polygons in the evenly spaced order (the grid doesn't morph).
+  const even = o.axes.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / n);
+  [0.25, 0.5, 0.75, 1].forEach((f, k) => {
+    const pr = clamp(rings * 4 - k);
+    if (pr <= 0) return;
+    const v = min + (max - min) * f;
+    const pts = even.map((a) => pt(a, v).map((c) => c.toFixed(1)).join(',')).join(' ');
+    const col = ringHi > 0 ? ORANGE : GREY;
+    const op = (f === 1 ? 0.7 : 0.32) * pr + ringHi * 0.4;
+    s += `<polygon points="${pts}" fill="none" stroke="${col}" stroke-opacity="${op.toFixed(2)}" stroke-width="${ringHi > 0 ? 2.5 : 2}"/>`;
+    if (o.ticks || ringHi > 0) {
+      const [tx, ty] = pt(-Math.PI / 2, v);
+      s += `<text x="${(tx + 12).toFixed(1)}" y="${(ty + 8).toFixed(1)}" font-family="Schibsted Grotesk" font-weight="600" font-size="${Math.round(o.r * 0.08)}" fill="${ringHi > 0 ? '#ff7a3d' : GREY}" opacity="${(ringHi > 0 ? 1 : 0.7) * pr}">${Math.round(v * 10) / 10}</text>`;
+    }
+  });
+  if (ringHi > 0) s += `<text x="${(o.cx + 12).toFixed(1)}" y="${(o.cy + 8).toFixed(1)}" font-family="Schibsted Grotesk" font-weight="600" font-size="${Math.round(o.r * 0.08)}" fill="#ff7a3d">${min}</text>`;
+  angles.forEach((a, i) => {
+    const [x, y] = pt(a, max, spokes);
+    const hi = o.hiAxis === i;
+    s += `<line x1="${o.cx}" y1="${o.cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${hi ? ORANGE : GREY}" stroke-opacity="${hi ? 1 : 0.35}" stroke-width="${hi ? 5 : 2}"/>`;
+  });
+  // Polygons connect the axes in their current angular order (so a morph re-threads correctly).
+  const order = angles.map((a, i) => [((a + Math.PI / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), i]).sort((x, y) => x[0] - y[0]).map(([, i]) => i);
+  for (const se of o.series) {
+    const p = se.p ?? 1;
+    if (p <= 0) continue;
+    const pts = order.map((i) => pt(angles[i], se.vals[i], p).map((c) => c.toFixed(1)).join(',')).join(' ');
+    const op = se.dim ? 0.3 : 1;
+    s += `<polygon points="${pts}" fill="${se.color}" fill-opacity="${((se.fill ?? 0.18) * op).toFixed(2)}" stroke="${se.color}" stroke-opacity="${op}" stroke-width="${se.width ?? 5}" stroke-linejoin="round"${se.dash ? ` stroke-dasharray="16 10"` : ''}/>`;
+    if (se.dots !== false) {
+      order.forEach((i) => {
+        const [x, y] = pt(angles[i], se.vals[i], p);
+        const big = o.hiAxis === i;
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big ? 13 : 7}" fill="${se.color}" opacity="${op}"/>`;
+        if (big && o.values) {
+          // Number beside the point, pushed sideways off the spoke so it never sits on the axis label.
+          const nx = -Math.sin(angles[i]), ny = Math.cos(angles[i]);
+          const lx = x + nx * 34, ly = y + ny * 34;
+          s += `<text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="800" font-size="44" fill="${se.color === ORANGE ? '#ff7a3d' : '#e8ecf4'}" opacity="${o.values}">${se.vals[i]}</text>`;
+        }
+      });
+    }
+  }
+  if (o.labels) {
+    angles.forEach((a, i) => {
+      const [x, y] = pt(a, max * 1.0 + (max - min) * 0.1);
+      const c = Math.cos(a), sn = Math.sin(a);
+      const anchor = Math.abs(c) < 0.2 ? 'middle' : c > 0 ? 'start' : 'end';
+      const dy = sn < -0.5 ? -4 : sn > 0.5 ? o.labels * 0.9 : o.labels * 0.35;
+      const hi = o.hiAxis === i;
+      s += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-family="Schibsted Grotesk" font-weight="${hi ? 700 : 600}" font-size="${o.labels}" fill="${hi ? '#ff7a3d' : '#e8ecf4'}" opacity="${(o.labelOpacity ?? 1).toFixed(2)}">${esc(o.axes[i])}</text>`;
+    });
+  }
+  return s + '</svg>';
+}
+
+/** Series list for a dataset: highlight in orange, the rest dashed grey, or a colour each when messy. */
+function seriesFor(ds, highlight, p = 1, stagger = 0) {
+  const names = Object.keys(ds.series);
+  return names.map((name, k) => {
+    const pk = typeof p === 'number' ? p : p(k);
+    if (ds.messy) return { name, vals: ds.series[name], color: RAINBOW[k % 5], fill: 0.5, width: 4, p: pk };
+    const hi = name === highlight;
+    return { name, vals: ds.series[name], color: hi ? ORANGE : GREY, fill: hi ? 0.2 : 0.06, dash: !hi, width: hi ? 6 : 5, p: pk, labelOut: hi };
+  }).sort((a, b) => (a.color === ORANGE) - (b.color === ORANGE));
+}
+
+const legend = (ds, highlight) => ds.messy
+  ? `<div class="legend" style="flex-wrap:wrap;gap:16px 32px">${Object.keys(ds.series).map((n, k) => `<span><span class="key" style="background:${RAINBOW[k % 5]}"></span>${esc(n)}</span>`).join('')}</div>`
+  : `<div class="legend">${Object.keys(ds.series).map((n) => `<span><span class="key${n === highlight ? '' : ' dash'}"></span>${esc(n)}</span>`).join('')}</div>`;
+
+// ---------- layout ----------
+// Where the chart and the text go in each format. Vertical keeps clear of the top 220px and bottom 340px (app UI).
+const L = vertical
+  ? { title: [80, 330, 920], chart: { cx: 540, cy: 940, r: 290 }, text: [80, 1340, 920], legend: [80, 1265], lab: 30 }
+  : { title: [140, 150, 1640], chart: { cx: 1340, cy: 600, r: 330 }, text: [140, 360, 760], legend: [140, 860], lab: 32 };
+
+// ---------- scene durations ----------
+function durationOf(sc) {
+  if (sc.duration) return sc.duration;
+  switch (sc.type) {
+    case 'title': return 5.5;
+    case 'definition': return 3 + words(sc.lines.join(' ')) * 0.3;
+    case 'statement': return 3 + words(sc.lines.join(' ')) * 0.3;
+    case 'list': return 2.2 + sc.items.length * 2.1;
+    case 'chart': return 7.5;
+    case 'walkthrough': return 2.2 + sc.steps.length * 3.8;
+    case 'beforeafter': return 12;
+    case 'end': return 6;
+    default: return 5;
+  }
+}
+
+// ---------- scenes ----------
+// Bold words turn orange-400 only where nothing else on screen is orange (statements, the end card);
+// beside a chart, the orange story series is the one focal point, so bold stays fg (class "calm").
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const SCENES = {
+  title(sc, t, d, ep) {
+    const ds = ep.datasets[Object.keys(ep.datasets)[0]];
+    const hl = Object.keys(ds.series)[0];
+    const c = vertical ? { cx: 540, cy: 1220, r: 340 } : { cx: 1420, cy: 560, r: 360 };
+    const bg = radar({ ...c, axes: ds.axes, series: seriesFor(ds, hl, (k) => prog(t, 0.8 + k * 0.5, 1.4)), spokes: prog(t, 0.2, 0.8), rings: prog(t, 0.2, 1), labels: 0 });
+    const [x, y, w] = vertical ? [80, 400, 920] : [140, 360, 860];
+    const size = vertical ? 40 : 40;
+    // The brand introduces itself here, so the logotype's cursor blinks.
+    return `${bg}
+      ${logo(size, x, vertical ? 250 : 150, t, true, prog(t, 0, 0.5))}
+      <div class="eyebrow" style="${pos(x, y - 64, w)}${rise(t, 0.2)}">Chart by Chart</div>
+      <h1 style="${pos(x, y, w)}${rise(t, 0.35, 0.7, 30)}">${esc(sc.title)}</h1>
+      <div class="line calm" style="${pos(x, y + (vertical ? 290 : 280), w)}${rise(t, 1.3)}">${md(sc.lines[0])}</div>`;
+  },
+  definition(sc, t, d, ep) {
+    const ds = ep.datasets[Object.keys(ep.datasets)[0]];
+    const hl = Object.keys(ds.series)[0];
+    const one = { ...ds, series: { [hl]: ds.series[hl] } };
+    const chart = radar({ ...L.chart, axes: ds.axes, series: seriesFor(one, hl, prog(t, 1.2, 1.4)), spokes: prog(t, 0.4, 0.8), rings: prog(t, 0.5, 1), labels: L.lab, labelOpacity: prog(t, 0.8, 0.6) });
+    const [x, y, w] = L.text;
+    return `${chart}
+      <h2 style="${pos(x, y, w)}${rise(t, 0.1)};font-size:${vertical ? 96 : 104}px">${esc(sc.term)}</h2>
+      <div class="line calm" style="${pos(x, y + (vertical ? 150 : 170), w)}${rise(t, 1.4)}">${md(sc.lines[0])}</div>`;
+  },
+  statement(sc, t) {
+    const [x, y, w] = vertical ? [80, 700, 920] : [140, 340, 1500];
+    return `<div class="eyebrow" style="${pos(x, y, w)}${rise(t, 0)}">${esc(cap(sc.title))}</div>
+      <div class="big" style="${pos(x, y + 70, w)}${rise(t, 0.35, 0.7, 30)}">${md(sc.lines[0])}</div>`;
+  },
+  list(sc, t) {
+    const [x, y, w] = vertical ? [80, 520, 920] : [140, 200, 1500];
+    const icon = sc.style === 'mistakes' ? '<div class="icon mistake" aria-label="Avoid">✕</div>' : '<div class="icon check" aria-label="Do">✓</div>';
+    return `<h2 style="${pos(x, y, w)}${rise(t, 0)}">${esc(sc.title)}</h2>
+      <div class="calm" style="${pos(x, y + (vertical ? 190 : 170), w)}">${sc.items.map((it, i) => `<div class="item" style="${rise(t, 0.7 + i * 1.1)}">${icon}<div>${md(it)}</div></div>`).join('')}</div>`;
+  },
+  chart(sc, t, d, ep) {
+    const ds = ep.datasets[sc.data];
+    const chart = radar({ ...L.chart, axes: ds.axes, min: ds.min, series: seriesFor(ds, sc.highlight, (k) => prog(t, 1.0 + k * 0.7, 1.2)), spokes: prog(t, 0.2, 0.8), rings: prog(t, 0.3, 1), labels: L.lab, labelOpacity: prog(t, 0.6, 0.6), ticks: Boolean(ds.min) });
+    const [tx, ty, tw] = L.title;
+    const [x, y, w] = L.text;
+    return `${chart}
+      <h2 style="${pos(tx, ty, vertical ? tw : 900)}${rise(t, 0)}">${esc(sc.title)}</h2>
+      <div style="${pos(L.legend[0], L.legend[1] - (vertical ? 0 : 160))}${rise(t, 2.2)}">${legend(ds, sc.highlight)}</div>
+      <div class="small calm" style="${pos(x, y + (vertical ? 120 : 220), w)}${rise(t, 2.6)}">${md(sc.lines[0])}</div>`;
+  },
+  walkthrough(sc, t, d, ep) {
+    const ds = ep.datasets[sc.data];
+    const per = (d - 2.2) / sc.steps.length;
+    const k = clamp(Math.floor((t - 1.2) / per), -1, sc.steps.length - 1);
+    const step = sc.steps[Math.max(0, k)];
+    const local = t - 1.2 - Math.max(0, k) * per;
+    const fadeIn = k < 0 ? 0 : prog(local, 0, 0.45);
+    const axis = ds.axes.indexOf(step.target);
+    const isAxis = k >= 0 && axis >= 0;
+    const series = seriesFor(ds, sc.highlight).map((se) => ({ ...se, dim: k >= 0 && step.target === 'profile' && se.color !== ORANGE }));
+    const chart = radar({ ...L.chart, axes: ds.axes, series, labels: L.lab, hiAxis: isAxis ? axis : undefined, values: isAxis ? fadeIn : 0, ringHi: k >= 0 && step.target === 'scale' ? fadeIn : 0 });
+    const [tx, ty, tw] = L.title;
+    const [x, y, w] = L.text;
+    return `${chart}
+      <h2 style="${pos(tx, ty, vertical ? tw : 900)}${rise(t, 0)}">${esc(sc.title)}</h2>
+      ${k >= 0 ? `<div style="${pos(x, y + (vertical ? 60 : 120), w)}opacity:${fadeIn}">
+        <div class="step" style="margin-bottom:24px">Step <b>${k + 1}</b> of ${sc.steps.length} · <b>${esc(cap(step.target))}</b></div>
+        <div class="line calm" style="transform:translateY(${((1 - fadeIn) * 16).toFixed(1)}px)">${md(step.text)}</div></div>` : ''}`;
+  },
+  beforeafter(sc, t, d, ep) {
+    const A = ep.datasets[sc.before];
+    const B = ep.datasets[sc.data];
+    const sameAxes = !A.messy && !B.messy && A.axes.length === B.axes.length && A.axes.every((a) => B.axes.includes(a));
+    const T1 = d * 0.42, TR = 1.3;
+    const m = easeInOut((t - T1) / TR);
+    const [tx, ty, tw] = L.title;
+    const [x, y, w] = L.text;
+    let chart;
+    if (sameAxes) {
+      // Morph: every axis keeps its scores and slides to its new place on the circle.
+      const n = A.axes.length;
+      const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      const angles = A.axes.map((a, i) => ang(i) + (ang(B.axes.indexOf(a)) - ang(i)) * m);
+      chart = radar({ ...L.chart, axes: A.axes, angles, series: seriesFor(A, sc.highlight, prog(t, 0.2, 1)), spokes: prog(t, 0, 0.6), rings: prog(t, 0, 0.8), labels: L.lab });
+    } else {
+      // Wipe: a hairline sweeps across and leaves the "after" chart behind it.
+      const before = radar({ ...L.chart, axes: A.axes, min: A.min, series: seriesFor(A, sc.highlight, prog(t, 0.2, 1)), spokes: prog(t, 0, 0.6), rings: prog(t, 0, 0.8), labels: L.lab, ticks: Boolean(A.min) });
+      const after = radar({ ...L.chart, axes: B.axes, min: B.min, series: seriesFor(B, sc.highlight), labels: L.lab, ticks: Boolean(B.min) });
+      const left = L.chart.cx - L.chart.r - 260, right = L.chart.cx + L.chart.r + 260;
+      const bx = left + (right - left) * m;
+      chart = `<div class="layer" style="clip-path:inset(0 0 0 ${bx.toFixed(0)}px)">${before}</div>
+        <div class="layer" style="clip-path:inset(0 ${(W - bx).toFixed(0)}px 0 0)">${after}</div>
+        ${m > 0 && m < 1 ? `<div style="position:absolute;top:${L.chart.cy - L.chart.r - 120}px;height:${L.chart.r * 2 + 240}px;left:${bx - 2}px;width:4px;background:var(--fg-muted)"></div>` : ''}`;
+    }
+    const showA = 1 - prog(t, T1, 0.4);
+    const showB = prog(t, T1 + TR * 0.6, 0.5);
+    const tag = (txt, ghost, o) => `<span class="tag${ghost ? ' ghost' : ''}" style="opacity:${o}">${txt}</span>`;
+    const tagY = y + (vertical ? 40 : 100);
+    return `${chart}
+      <h2 style="${pos(tx, ty, vertical ? tw : 900)}${rise(t, 0)}">${esc(sc.title)}</h2>
+      <div style="${pos(x, tagY, w)}">${tag('Before', true, Math.min(showA, prog(t, 0.6, 0.4)))}</div>
+      <div style="${pos(x, tagY, w)}">${tag('After', false, showB)}</div>
+      <div class="line calm" style="${pos(x, tagY + 90, w)}opacity:${Math.min(showA, prog(t, 0.8, 0.5))}">${md(sc.lines[0])}</div>
+      <div class="line calm" style="${pos(x, tagY + 90, w)}opacity:${showB};transform:translateY(${((1 - showB) * 16).toFixed(1)}px)">${md(sc.lines[1])}</div>
+      ${A.messy && showA > 0 ? `<div style="${pos(L.legend[0], L.legend[1] + (vertical ? 0 : 60), w)}opacity:${showA}">${legend(A)}</div>` : ''}
+      ${showB > 0 && !B.messy ? `<div style="${pos(L.legend[0], L.legend[1] + (vertical ? 0 : 60), w)}opacity:${showB}">${legend(B, sc.highlight)}</div>` : ''}`;
+  },
+  end(sc, t) {
+    // The one centered element the brand allows: a short call to action in its own panel.
+    const [x, y, w, h] = vertical ? [80, 640, 920, 470] : [260, 260, 1400, 420];
+    const logoSize = 40;
+    return `<div class="panel" style="${pos(x, y, w, `height:${h}px;`)}${rise(t, 0, 0.5, 16)}"></div>
+      <div style="${pos(x + 60, y + 80, w - 120)}text-align:center">
+        <h2 style="${rise(t, 0.2)};font-size:${vertical ? 60 : 64}px">${esc(sc.title)}</h2>
+        <div class="url" style="${rise(t, 0.5)};margin-top:36px;font-size:${vertical ? 48 : 64}px">${esc(sc.url)}</div>
+        <div class="line" style="${rise(t, 0.9)};margin-top:28px;font-size:${vertical ? 36 : 40}px;color:var(--fg-muted)">${md(sc.lines[0])}</div>
+      </div>
+      ${logo(logoSize, (W - logoSize * 9.6) / 2, y + h + 90, t, true, prog(t, 1.2, 0.5))}`;
+  },
+};
+
+// ---------- timeline ----------
+let EP, TL;
+window.ready = (async () => {
+  const name = params.get('episode') || 'radar-chart';
+  EP = await (await fetch(`episodes/${name}.json`)).json();
+  const pick = params.get('scenes');
+  let scenes = pick ? pick.split(',').map((id) => EP.scenes.find((s) => s.id === id)).filter(Boolean) : EP.scenes;
+  // Shorts end on the post's end card.
+  if (pick && !scenes.some((s) => s.type === 'end')) {
+    const end = EP.scenes.find((s) => s.type === 'end');
+    if (end) scenes = [...scenes, { ...end, title: 'Full guide + free cheat sheet' }];
+  }
+  let start = 0, chapter = null;
+  TL = { total: 0, short: params.get('short'), scenes: scenes.map((sc) => {
+    const dur = durationOf(sc);
+    if (sc.chapter) chapter = sc.chapter;
+    const row = { sc, id: sc.id, start, dur, chapter: sc.chapter, current: chapter };
+    start += dur;
+    return row;
+  }) };
+  TL.total = start;
+  window.timeline = { total: TL.total, scenes: TL.scenes.map(({ id, start, dur, chapter }) => ({ id, start, dur, chapter })) };
+  await document.fonts.load('500 40px "JetBrains Mono"');
+  for (const w of [400, 500, 600, 700, 800]) await document.fonts.load(`${w} 40px "Schibsted Grotesk"`);
+  await document.fonts.ready;
+  return window.timeline;
+})();
+
+window.renderAt = (t) => {
+  t = clamp(t, 0, TL.total - 1e-6);
+  const row = TL.scenes.find((r) => t >= r.start && t < r.start + r.dur) ?? TL.scenes.at(-1);
+  const lt = t - row.start;
+  const out = clamp((row.dur - lt) / 0.35);
+  const inn = clamp(lt / 0.3);
+  const body = SCENES[row.sc.type](row.sc, lt, row.dur, EP);
+  const chrome = row.sc.type === 'title' || row.sc.type === 'end';
+  const chapter = row.current && !chrome
+    ? `<div class="chapter" style="left:${vertical ? 80 : 140}px;top:${vertical ? 160 : 64}px"><b>${String(TL.scenes.filter((r) => r.chapter && r.start <= row.start).length).padStart(2, '0')}</b> · ${esc(row.current)}</div>` : '';
+  const banner = TL.short ? `<div class="banner" style="top:${vertical ? 222 : 960}px">${esc(TL.short)}</div>` : '';
+  const small = chrome ? '' : logo(28, W - (vertical ? 80 : 140) - 28 * 9.6, vertical ? 160 : H - 80, t, false, 0.9);
+  frame.innerHTML = `<div class="layer" style="opacity:${Math.min(out, inn).toFixed(3)}">${body}</div>${chapter}${small}${banner}<div class="progress" style="width:${((t / TL.total) * W).toFixed(1)}px"></div>`;
+};
+
+if (params.get('play')) {
+  window.ready.then(() => {
+    const t0 = performance.now();
+    const tick = () => { const t = (performance.now() - t0) / 1000; window.renderAt(t % TL.total); requestAnimationFrame(tick); };
+    tick();
+  });
+} else if (params.has('t')) {
+  window.ready.then(() => window.renderAt(Number(params.get('t'))));
+}
+</script>
+</body>
+</html>

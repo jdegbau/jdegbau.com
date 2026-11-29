@@ -1,0 +1,332 @@
+---
+title: "Radar Charts: What They Are, When to Use One, and How to Read It"
+seo_title: "What Is a Radar Chart? When to Use One and How to Read It"
+slug: radar-chart
+topic: dataviz
+excerpt: "A radar chart (or spider chart) compares a few items across several measures on one shared scale. Learn how to read one, when it works, why axis order changes the shape, and when a bar chart is the better pick."
+series: Chart by Chart
+seriesOrder: 2
+tags: [data visualization, radar chart, spider chart, chart types, reporting]
+keywords: [radar chart, spider chart, what is a radar chart, how to read a radar chart, when to use a radar chart]
+cover:
+  scene: chart
+  kind: radar
+  data: [9, 5, 7, 9, 7, 8]
+faq:
+  - question: What is the difference between a radar chart and a spider chart?
+    answer: '<p>Nothing. They are the same chart. It is also called a spider chart, web chart, star chart, or polar chart, because the gridlines look like a spider web and the shape can look like a star.</p>'
+  - question: How many variables should a radar chart have?
+    answer: '<p>Five to eight spokes works best. With three or four the shape says little, and past eight or so the labels crowd and the shape turns into noise. Compare one to three items at most.</p>'
+  - question: Does the area of a radar chart mean anything?
+    answer: '<p>Not reliably. Area grows with the square of the values, so a small lead looks like a big one, and moving the spokes changes the area even when the numbers stay the same. Read each spoke on its own. If you need a single overall score, calculate it and show it as a number.</p>'
+  - question: Can a radar chart show different units, like hours and dollars?
+    answer: '<p>Not as they are. Every spoke shares one scale, so convert each measure to a common one first, such as a 0 to 10 score or a percentage of the best value. Make sure higher means better on every spoke, too, so flip measures like price or weight.</p>'
+  - question: What is the difference between a radar chart and parallel coordinates?
+    answer: '<p>Both plot many measures per item. Parallel coordinates put the axes side by side as straight vertical lines, so they handle dozens of items and different scales. A radar chart wraps the axes into a circle, which makes a memorable shape but only works for a few items on one scale.</p>'
+---
+
+import SummaryCard from '../../components/SummaryCard.astro';
+import ChartPlayground from '../../components/ChartPlayground.astro';
+import AnnotatedFigure from '../../components/AnnotatedFigure.astro';
+import Steps from '../../components/Steps.astro';
+import Callout from '../../components/Callout.astro';
+import DownloadCard from '../../components/DownloadCard.astro';
+
+export const axes = ['Battery life', 'Performance', 'Display', 'Portability', 'Value', 'Build quality'];
+export const scores = {
+  Ultralight: [9, 5, 7, 9, 7, 8],
+  Workstation: [5, 9, 9, 4, 5, 8],
+};
+export const extra = {
+  Budget: [7, 4, 5, 7, 10, 5],
+  Gaming: [3, 10, 8, 3, 4, 7],
+  '2-in-1': [8, 5, 6, 8, 6, 6],
+};
+
+export const orange = { borderColor: 'var(--jdb-orange-500)', backgroundColor: 'rgba(255, 77, 0, 0.18)', pointBackgroundColor: 'var(--jdb-orange-500)' };
+export const grey = { borderColor: '#8b97b0', backgroundColor: 'rgba(139, 151, 176, 0.1)', pointBackgroundColor: '#8b97b0', borderDash: [6, 4] };
+
+export const series = (name, values, style) => ({ label: name, data: values, borderWidth: 2.5, pointRadius: 4, ...style });
+
+export const clean = [series('Ultralight', scores.Ultralight, orange), series('Workstation', scores.Workstation, grey)];
+// The order that makes the two shapes look most different (see "Axis order").
+export const reorder = [0, 1, 4, 2, 3, 5];
+export const pick = (values) => reorder.map((i) => values[i]);
+
+export const rainbow = ['#ff6b6b', '#f2b84b', '#4fd68a', '#4cc9f0', '#a78bfa'];
+export const cluttered = Object.entries({ ...scores, ...extra }).map(([name, values], i) => ({
+  label: name,
+  data: values,
+  borderColor: rainbow[i],
+  backgroundColor: `${rainbow[i]}88`,
+  pointBackgroundColor: rainbow[i],
+  borderWidth: 2,
+  pointRadius: 3,
+}));
+
+export const radarOptions = (min = 0) => ({
+  scales: {
+    r: {
+      min,
+      max: 10,
+      ticks: { stepSize: 2, backdropColor: 'transparent', color: '#8b97b0', font: { size: 11 } },
+      grid: { color: 'rgba(139, 151, 176, 0.25)' },
+      angleLines: { color: 'rgba(139, 151, 176, 0.25)' },
+      pointLabels: { color: 'var(--jdb-fg)', font: { size: 13 } },
+    },
+  },
+  plugins: { legend: { position: 'bottom' } },
+});
+
+export const dataTable = {
+  columns: ['Measure', 'Ultralight', 'Workstation'],
+  rows: axes.map((axis, i) => [axis, scores.Ultralight[i], scores.Workstation[i]]),
+};
+
+export const allTable = {
+  columns: ['Measure', ...Object.keys({ ...scores, ...extra })],
+  rows: axes.map((axis, i) => [axis, ...Object.values({ ...scores, ...extra }).map((values) => values[i])]),
+};
+
+A radar chart compares a few items across several measures at once. Each measure gets a spoke from the center, each item's scores are joined into a shape, and the shape shows its profile: where it's strong, where it's weak, and how it differs from the others.
+
+This guide covers what a radar chart is, how to read one, when it works, the two flaws that trip people up (axis order and area), the common mistakes, and when a bar chart does the job better. The example compares two laptops, and you can download the data at the end.
+
+<SummaryCard
+  title="Radar chart"
+  definition="A chart with one spoke per measure, where each item's scores join into a shape that shows its profile."
+  items={[
+    { label: 'Use it when', value: 'You compare 1 to 3 items on 5 to 8 measures that share one scale.', tone: 'good' },
+    { label: 'Avoid it when', value: 'Exact values matter, the measures use different units, or you have many items.', tone: 'bad' },
+    { label: 'Best alternative', value: 'A <strong>grouped bar chart</strong> or <strong>dot plot</strong> for exact comparisons, <strong>small multiples</strong> for many items.', tone: 'neutral' },
+  ]}
+/>
+
+## What is a radar chart?
+
+A radar chart (also called a spider chart, web chart, or star chart) answers one question: **how does this item's profile compare across several measures?** It's the chart behind skill assessments, product comparisons, and player stats in sports games.
+
+It has five parts:
+
+<AnnotatedFigure
+  title="Every radar chart has the same five parts"
+  caption="The Ultralight laptop from the example below, scored 0 to 10 on six measures"
+  source="Example data"
+  callouts={[
+    { x: 50, y: 38, title: 'Spoke (axis)', text: 'One per measure, all starting at the center and sharing the same scale.' },
+    { x: 91, y: 25, title: 'Axis label', text: 'Names the measure. Keep it short so the labels fit around the circle.' },
+    { x: 55.8, y: 64.6, title: 'Gridlines', text: 'The rings mark equal steps on the scale (here 2.5, 5, 7.5 and 10), like the gridlines on a bar chart.' },
+    { x: 66, y: 63, title: 'Data point', text: "An item's score on one measure, placed along that spoke." },
+    { x: 55.8, y: 31, title: 'Shape (polygon)', text: "The points joined up. Its outline is the item's profile across every measure." },
+  ]}
+>
+  <svg viewBox="0 0 480 370" role="img" aria-label="A radar chart with six spokes labeled Battery life, Performance, Display, Portability, Value and Build quality. One orange shape shows the Ultralight laptop's scores: 9, 5, 7, 9, 7 and 8 out of 10.">
+    <g fill="none" stroke="#8b97b0" stroke-opacity=".35" stroke-width="1">
+      <polygon points="240,157.5 268.1,173.8 268.1,206.2 240,222.5 211.9,206.2 211.9,173.8" />
+      <polygon points="240,125 296.3,157.5 296.3,222.5 240,255 183.7,222.5 183.7,157.5" />
+      <polygon points="240,92.5 324.4,141.2 324.4,238.8 240,287.5 155.6,238.8 155.6,141.2" />
+      <polygon points="240,60 352.6,125 352.6,255 240,320 127.4,255 127.4,125" stroke-opacity=".7" />
+      <path d="M240 190V60M240 190l112.6-65M240 190l112.6 65M240 190v130M240 190l-112.6 65M240 190l-112.6-65" />
+    </g>
+    <polygon points="240,73 296.3,157.5 318.8,235.5 240,307 161.2,235.5 149.9,138" fill="#ff4d00" fill-opacity=".18" stroke="#ff4d00" stroke-width="2.5" stroke-linejoin="round" />
+    <g fill="#ff4d00">
+      <circle cx="240" cy="73" r="4" /><circle cx="296.3" cy="157.5" r="4" /><circle cx="318.8" cy="235.5" r="4" />
+      <circle cx="240" cy="307" r="4" /><circle cx="161.2" cy="235.5" r="4" /><circle cx="149.9" cy="138" r="4" />
+    </g>
+    <g fill="currentColor" font-size="13" font-family="inherit">
+      <text x="240" y="44" text-anchor="middle">Battery life</text>
+      <text x="364" y="114">Performance</text>
+      <text x="364" y="272">Display</text>
+      <text x="240" y="346" text-anchor="middle">Portability</text>
+      <text x="116" y="272" text-anchor="end">Value</text>
+      <text x="116" y="114" text-anchor="end">Build quality</text>
+    </g>
+  </svg>
+</AnnotatedFigure>
+
+Your eye joins the points into one closed shape, even though the spokes measure unrelated things. That (the Gestalt principle of closure) is the radar chart's strength and its weakness. The shape is memorable, but it invites you to judge things like area and "pointiness" that the numbers don't support. More on that below.
+
+## Example: two laptops, six measures
+
+Say you're choosing between two laptops and you've scored each from 0 to 10 on six measures. Higher is better on every spoke, so "Value" means a better price, not a higher one. Hover a point to see its score, or open "View the data" for the table.
+
+<ChartPlayground
+  id="radar-example"
+  type="radar"
+  height={440}
+  data={{ labels: axes, datasets: clean }}
+  options={radarOptions()}
+  title="The Ultralight wins on battery and portability, the Workstation on power and screen"
+  dek="Two laptops scored 0 to 10 on six measures (higher is better)"
+  source="Example data"
+  alt="Radar chart comparing two laptops on six measures scored 0 to 10. Ultralight, in orange: battery life 9, performance 5, display 7, portability 9, value 7, build quality 8. Workstation, dashed grey: battery life 5, performance 9, display 9, portability 4, value 5, build quality 8."
+  table={dataTable}
+/>
+
+The scores are example data, picked to show a classic trade-off: neither laptop is better overall. Each one is better for a different kind of user.
+
+## How to read a radar chart
+
+Read it in four steps.
+
+<Steps label="How to read a radar chart">
+
+1. **Check the scale first.** Find where the center sits and what the outer ring means. Here the center is 0 and the edge is 10. If the center isn't zero, every difference looks bigger than it is.
+2. **Read the spokes one at a time.** Go round the circle and compare the two points on each spoke. The Ultralight leads on battery (9 vs 5) and portability (9 vs 4). The Workstation leads on performance (9 vs 5) and display (9 vs 7).
+3. **Look for ties and gaps.** Where the shapes touch, the items are equal. Both score 8 on build quality, so build quality won't decide this. The biggest gap (5 points, on portability) is the clearest difference.
+4. **Describe the profile, not the size.** The Ultralight's shape stretches toward battery and portability: it's built for travel. The Workstation's stretches toward performance and display: it's built for a desk. That trade-off is the takeaway.
+
+</Steps>
+
+Notice what step 4 avoids: "the orange shape is bigger, so the Ultralight is better." That's the most common way to misread a radar chart, and the next section shows why.
+
+<Callout type="warning" title="Don't compare the areas">
+
+The Ultralight's scores add up to 45 and the Workstation's to 40, a lead of 12.5%. But the Ultralight's shape covers **27% more area**. Area grows with the square of the scores, so any lead looks bigger than it is. If you need an overall winner, add up or weight the scores and show the total as a number.
+
+</Callout>
+
+## Why axis order changes the shape
+
+A radar chart's spokes have no natural order, so someone has to choose one. That choice changes the shape. Turn on the toggle to move the "Value" spoke so it sits between Performance and Display. Every score stays the same.
+
+<ChartPlayground
+  id="radar-axis-order"
+  type="radar"
+  height={440}
+  data={{ labels: axes, datasets: clean }}
+  options={radarOptions()}
+  controls={[
+    {
+      label: 'Reorder the axes',
+      patch: {
+        data: {
+          labels: pick(axes),
+          datasets: [series('Ultralight', pick(scores.Ultralight), orange), series('Workstation', pick(scores.Workstation), grey)],
+        },
+      },
+    },
+  ]}
+  title="Same scores, different shapes: the order of the spokes changes what you see"
+  dek="Two laptops scored 0 to 10; the toggle only changes the order of the axes"
+  source="Example data"
+  alt="Two versions of the same radar chart. In the default order the Workstation's grey shape bulges toward performance and display. With the axes reordered, the same scores make the Workstation's shape narrower and more uneven, and the gap between the two shapes looks larger."
+  table={dataTable}
+/>
+
+Across all 120 possible orders, the Workstation's area ranges from 105 to 120 square units, a 15% swing, with identical data. Shapes can look balanced or spiky depending on which measures sit next to each other.
+
+You can't remove this flaw, but you can control it:
+
+- **Group related measures.** Put measures that belong together (performance and display, battery and portability) side by side, so the shape's bulges mean something.
+- **Keep one order everywhere.** If you show several radar charts, use the same order in all of them so readers compare like with like.
+- **Say why you chose it.** A one-line note ("measures grouped by use: travel, power, cost") stops readers reading meaning into the shape.
+
+## When to use a radar chart
+
+A radar chart works when the story is **a profile**: a balance of strengths and weaknesses that's easier to see as a shape than as a list of numbers.
+
+- **Products and options.** Laptops, cars, software tools or job offers scored on the same criteria.
+- **Skills and performance.** An employee's skill assessment against the role's target, or a player's stats against the league average.
+- **Audits and maturity models.** A team or website scored on several areas of a framework, before and after a project.
+- **Science and health.** Nutrient profiles of foods, or a patient's scores on several symptoms over two visits.
+- **Brand and survey results.** How customers rate you against a competitor on price, quality, service and speed.
+
+In each case, the measures share a scale (or can be put on one), there are only a few items, and the reader cares more about the overall pattern than the exact gap on any one measure.
+
+## When not to use a radar chart
+
+Skip the radar chart when:
+
+- **Exact values matter.** Readers judge points on angled spokes poorly. To compare 7 with 8, use a **grouped bar chart** or a **dot plot**.
+- **The measures use different units.** You can't put hours, kilograms and dollars on one spoke scale. Convert them to a common score first, or use **parallel coordinates**, where each axis keeps its own scale.
+- **You have more than three items.** The shapes overlap into a tangle. Use **small multiples** (one small radar per item, side by side) or a bar chart.
+- **You need to show change over time.** Use a **line chart**. A radar can show "before and after", but not a trend.
+- **Some measures are "lower is better".** Price, weight or load time pull the shape the wrong way. Flip them (show "value" or "lightness") or pick another chart.
+- **You want one overall score.** Area isn't a score. Calculate the score and show it as a number or a bar.
+
+## The most common mistake: too many items, too much color
+
+Most radar charts that fail try to compare everything at once. Turn on the toggle to see the same chart with five laptops, a color each, solid fills, and a scale that starts at 4 instead of 0.
+
+<ChartPlayground
+  id="radar-makeover"
+  type="radar"
+  height={460}
+  data={{ labels: axes, datasets: clean }}
+  options={radarOptions()}
+  controls={[
+    { label: 'Show the cluttered version', patch: { data: { datasets: cluttered }, options: { scales: { r: { min: 4 } } } } },
+  ]}
+  title="Two items, one highlight and a zero baseline beat five overlapping shapes"
+  dek="The cluttered version adds three laptops and starts the scale at 4"
+  source="Example data"
+  alt="Two versions of a radar chart. The clean version shows two laptops: Ultralight in orange and Workstation in dashed grey, on a 0 to 10 scale. The cluttered version shows five laptops in five colors with solid overlapping fills on a scale that starts at 4, so the shapes cover each other and small gaps look huge."
+  table={allTable}
+/>
+
+In the cluttered version, the fills hide each other, five colors compete for attention, and the scale starting at 4 makes a 1-point gap look like half the chart. The clean version shows two items, with the one you're asking about in orange and the comparison in grey. If you really need five items, give each its own small radar chart.
+
+## Other mistakes to avoid
+
+- **No zero at the center.** A center above zero magnifies every gap and can push low scores off the chart.
+- **Mixed directions.** If "price" is on a spoke as-is, a higher point means *worse*. Flip it to "value" so outward always means better.
+- **Too many spokes.** Past eight or so, the labels crowd and the shape becomes noise. Group measures or drop the least important ones.
+- **Unlabeled scale.** Without ring values, readers can't tell a 6 from an 8. Show the tick values, or label each point.
+- **Solid fills on top of each other.** Use a light, see-through fill (or none) so every shape stays visible.
+
+## Design checklist
+
+Before you share a radar chart, check that:
+
+- [ ] Every spoke uses the **same scale**, with **0 at the center**.
+- [ ] **Higher means better** on every spoke.
+- [ ] There are **5 to 8 spokes** and **1 to 3 items**.
+- [ ] Related measures sit **next to each other**, in the same order on every chart.
+- [ ] The item that matters is in **one strong color**; the rest are grey.
+- [ ] Fills are **light or see-through**, so no shape hides another.
+- [ ] The **title states the takeaway**, and the data table is one click away.
+
+## Variations
+
+- **Filled vs outline.** A light fill makes one shape easy to see; outlines alone work better when you compare two or three items.
+- **Radial (circular) bar chart.** Each measure is a separate bar around a circle. Bars aren't joined, so axis order doesn't change any shapes.
+- **Polar area chart.** Also called a Nightingale rose or coxcomb: wedges of equal angle whose length shows the value. Florence Nightingale used one in 1858 to show causes of death in the Crimean War.
+- **Small multiples.** A grid of small radar charts, one per item, all with the same axes. It's the best way to compare many profiles.
+
+## Alternatives: which chart instead?
+
+| If you need to… | Use | Why |
+| --- | --- | --- |
+| Compare exact values on each measure | Grouped bar chart or dot plot | Lengths on a shared baseline are easier to compare than points on angled spokes. |
+| Compare many items (4 or more) | Small multiples or a heatmap | Each item gets its own space, so nothing overlaps. |
+| Mix measures with different units | Parallel coordinates | Each vertical axis keeps its own scale. |
+| Show change over time | Line chart | Time runs along one axis, left to right. |
+
+The quickest test is to ask: **is the shape the point?** If you want the reader to see a profile ("built for travel" vs "built for a desk"), a radar chart earns its place. If you want them to see which number is bigger, use bars.
+
+## Accessibility
+
+- **Alt text formula:** chart type, what's compared, the scale, then each item's scores in spoke order. The alt text on the example chart above follows this pattern.
+- **Don't rely on color alone.** Give the comparison a dashed line (as in the examples) so the two shapes differ even in greyscale or for color-blind readers.
+- **Offer the table.** Every chart on this page has a "View the data" table. Points on spokes are hard to read with a screen magnifier, and impossible with a screen reader.
+
+<DownloadCard
+  title="Radar chart cheat sheet and example dataset"
+  description="A one-page cheat sheet (anatomy, how to read it, checklist, dos and don'ts), plus the two laptops' scores used in the charts above."
+  files={[
+    { label: 'Download the cheat sheet', href: '/assets/downloads/radar-chart-cheat-sheet.pdf', format: 'PDF', size: '65 KB' },
+    { label: 'Cheat sheet as an image', href: '/assets/downloads/radar-chart-cheat-sheet.png', format: 'PNG', size: '620 KB' },
+    { label: 'Download the dataset', href: '/assets/downloads/radar-example-laptops.csv', format: 'CSV', size: '1 KB' },
+  ]}
+/>
+
+## Recap
+
+- A radar chart shows **a profile**: one or a few items scored on several measures.
+- Every spoke shares **one scale**, with **0 at the center** and higher meaning better.
+- Read it **spoke by spoke**, then describe the shape's pattern. Never judge by area.
+- **Axis order changes the shape**, so group related measures and keep one order.
+- Use bars for exact values, small multiples for many items, and parallel coordinates for mixed units.
+
+Next in the Chart by Chart series: treemaps. Missed the first one? Read [Sankey charts](/blog/sankey-chart/). For more chart types and when each fits, see the [SEO data visualization guide](/blog/seo-data-visualization-guide/).

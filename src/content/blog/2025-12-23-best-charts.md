@@ -124,6 +124,10 @@ This guide helps you:
 <li>Market or vertical comparisons</li>
 <li>Executive summaries</li>
 </ul>
+
+<p>
+						New to radar charts? The <a href="/blog/radar-chart/">radar chart deep dive</a> covers how to read one, why axis order changes the shape, and when a bar chart works better.
+</p>
 </div>
 </div>
 

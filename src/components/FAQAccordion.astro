@@ -6,28 +6,34 @@
  */
 import Section from './Section.astro';
 
+export const FAQ_DEFAULT_TITLE = 'Data visualization & storytelling FAQs';
+
 interface Props {
   items?: { question: string; answer: string }[];
   /** Section heading. */
   title?: string;
-  /** Small label above the heading. */
+  /** Small label above the heading. None by default: the heading says it's an FAQ. */
   eyebrow?: string;
   /** One line under the heading. */
   lede?: string;
   /** `split` puts the heading in a column beside the questions on wide screens. */
   layout?: 'stacked' | 'split';
+  /** Section id, for links and a table of contents (e.g. "faq"). */
+  id?: string;
 }
 
 const {
   items = [],
-  title = 'Data visualization & storytelling FAQs',
-  eyebrow = 'Common questions',
+  title = FAQ_DEFAULT_TITLE,
+  eyebrow,
   lede,
   layout = 'stacked',
+  id,
 } = Astro.props;
 ---
 
 <Section
+  id={id}
   title={title}
   eyebrow={eyebrow}
   lede={lede}
