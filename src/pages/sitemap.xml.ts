@@ -9,6 +9,7 @@ const siteUrl = 'https://jdegbau.com';
  * Static pages are discovered from src/pages, so new pages show up in the
  * sitemap automatically. A page is left out when it:
  * - is a dynamic route ([slug].astro) or the 404 page,
+ * - lives in an underscore-prefixed folder or file (Astro doesn't build those, so the URL would 404),
  * - passes `noindex` to BaseLayout,
  * - or is redirected elsewhere in public/_redirects.
  * Blog posts are added from the content collection with their last-updated date.
@@ -39,6 +40,7 @@ function routeFromFile(file: string) {
 function isIndexablePage(file: string, source: string) {
   if (file.includes('[')) return false;
   if (/(^|\/)404\.astro$/.test(file)) return false;
+  if (/(^|\/)_/.test(file.replace(/^\.\//, ''))) return false;
   if (/<BaseLayout\b[^>]*\snoindex(?:=\{true\})?[\s/>]/.test(source)) return false;
   return !redirectedPaths.has(routeFromFile(file));
 }
