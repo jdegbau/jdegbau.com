@@ -1,9 +1,10 @@
 ---
 title: Why Is Google Adding SRSLTID To My URLs?
-seo_title: Why Is Google Adding SRSLTID To My URLs?
+seo_title: "srsltid in URL: What It Is and Why Google Adds It"
 slug: /why-is-google-adding-srsltid-to-my-urls/
 topic: seo
-excerpt: Seeing a strange srsltid parameter on your URLs in Google Search? Learn more about what this parameter means and if it's hurting your SEO.
+excerpt: Seeing srsltid in a URL? It's a tracking parameter Google appends to links in search results. Here's what it means and whether it's hurting your SEO.
+updated: 2026-12-02
 cover:
   scene: browser
   url: example.com/products/?srsltid=AfmBOoqSE-AmgwEVDycwF0ws
@@ -19,6 +20,9 @@ Now, that's strange enough—but even more odd is that these parameters are bein
 Given their new prominence, site owners and SEOs are asking... what are these parameters? And do they matter?
 
 The answer is... complicated. Let's explore this from a few angles.
+
+## What Is `srsltid` in a URL?
+`srsltid` is a tracking parameter that Google appends to the links it shows in search results. It started out on Google Shopping free listings, where it works much like `gclid` does for ads, and Google is now adding it to organic links, too. It is not a different page, and it doesn't mean Google has indexed a new version of your URL. For most sites it isn't an SEO problem, but it can make reporting messy. The sections below cover each place it shows up.
 
 ## Why Is Google Indexing `srsltid` URLs?
 The short answer is: it isn't. Though it may seem like a semantic difference, the link Google is showing for organic results with `srsltid` parameters does NOT reflect the "indexed" version of the page. It's still the base URL of your page that isn "indexed"—Google's just adding additional information to it.
@@ -92,6 +96,9 @@ That said, there are a few potential issues this parameter can cause:
 
 ---
 ## Frequently Asked Questions
+
+**What does `srsltid` mean in a URL?**  
+It's a tracking parameter Google adds to links in search results to show where a click came from. It's functionally similar to `gclid` for ads, and it doesn't create a new, separately indexed page.
 
 **How can I tell if Google is indexing `srsltid` URLs?**  
 To check if Google is indexing these URLs, look at your Google Search Console under the “Coverage” and “Performance” reports. If you see parameterized URLs listed there, it means Google has discovered them. However, appearing in these reports does not necessarily mean they are fully indexed.

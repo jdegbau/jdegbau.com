@@ -1,7 +1,13 @@
 ---
 title: Redirecting Contact Form 7 Forms
-seo_title: (Solved) Redirecting Contact Form 7 Forms - Joshua DeGrasse-Baumann
-excerpt: Contact Form 7 has deprecated support for its built-in redirection solution. Learn how to recreate it with JavaScript and PHP.
+seo_title: "Contact Form 7 Redirect to a Thank You Page (wpcf7mailsent)"
+excerpt: Contact Form 7 deprecated on_sent_ok. Here's how to redirect to a thank you page after a successful submission using JavaScript and PHP, and keep tracking it.
+updated: 2026-12-02
+faq:
+  - question: How do I redirect Contact Form 7 to a thank you page?
+    answer: <p>Add a small script to your theme's functions.php file that listens for the <code>wpcf7mailsent</code> event, which fires when a submission has been emailed successfully, and sends the visitor to your thank you page URL. The code is below.</p>
+  - question: Does on_sent_ok still work in Contact Form 7?
+    answer: <p>It shouldn't be relied on. According to the plugin developer's documentation, <code>on_sent_ok</code> was deprecated at the end of 2017, so the <code>wpcf7mailsent</code> event is the way to redirect or track a successful submission.</p>
 slug: /contact-form-7-redirects/
 topic: dev
 cover:
@@ -26,6 +32,8 @@ Contact Form 7 (CF7) is one of the most popular contact form plugin options for 
 The updated contact form doesn’t impact the ability for users to submit forms (and for you to receive those submissions), but it _can_ have a dramatic impact on your ability to accurately track these submissions in Google Analytics and other analytics programs.
 
 Below is a quick guide on how to update your Contact Form 7 forms so that they still redirect to the proper thank you pages.
+
+**The short version:** listen for the `wpcf7mailsent` event in your theme’s `functions.php` file, and set `location` to your thank you page when it fires. The full code is below.
 
 **Please Note:** The new method will require you to edit your theme’s functions.php file. Please make sure you’re familiar with [the best practices of editing functions.php files](https://www.nosegraze.com/edit-functions-php/) – a single typo could make your site inaccessible.
 

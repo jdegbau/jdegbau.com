@@ -1,6 +1,13 @@
 ---
 title: 8 Lesser Known Facts About Google Analytics Sessions
-excerpt: Google Analytics does some weird stuff, man.
+seo_title: "How Long Is a Session in Google Analytics? 8 Lesser-Known Facts"
+excerpt: A Google Analytics session ends after 30 minutes of inactivity by default. Here are eight lesser-known facts about how sessions get counted, and split.
+updated: 2026-12-02
+faq:
+  - question: How long is a session in Google Analytics?
+    answer: <p>By default, a session in Google Analytics 4 ends after 30 minutes of inactivity. If someone does nothing on your site for 30 minutes, whatever they do next starts a new session. You can change the timeout (see fact 3 below).</p>
+  - question: Can you change how long a Google Analytics session lasts?
+    answer: <p>Yes. The session timeout setting controls how long Google Analytics waits after the last activity before it ends a session. 30 minutes is a good default for most sites, but long-form content, video, or comparison shopping may be reasons to extend it.</p>
 slug: /lesser-known-google-analytics-session-facts/
 topic: measurement
 cover:
@@ -9,6 +16,10 @@ cover:
   marker: midnight
   marker_at: 0.5
 ---
+
+> **How long is a session in Google Analytics?** By default, a session in Google Analytics 4 ends after **30 minutes of inactivity**. Activity means pageviews _or_ events, and you can change the timeout in your settings (more on that in fact 3).
+
+> **Heads up:** I originally wrote this for Universal Analytics, which Google has since replaced with GA4. The 30-minute default carries over, but some of the details below (like sessions ending at midnight and a change in campaign data starting a new session) describe how Universal Analytics worked and don't apply the same way in GA4.
 
 Sessions in Google Analytics are deceptively simple. It’s just the number of visits to your website, right?
 
