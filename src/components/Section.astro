@@ -78,6 +78,22 @@ const hasHead = Boolean(title || eyebrow || lede || Astro.slots.has('actions'));
     margin-top: var(--jdb-s-5);
   }
 
+  /* A section that owns the full width opens at display size. Split and
+     narrow sections keep the smaller h2, which fits their column. */
+  .jdb-sec--stacked .jdb-container:not(.jdb-container--narrow) h2.jdb-section__title,
+  .jdb-sec--center .jdb-container:not(.jdb-container--narrow) h2.jdb-section__title {
+    margin-bottom: var(--jdb-s-4);
+    font-size: var(--jdb-fs-section);
+    font-weight: var(--jdb-fw-black);
+    line-height: var(--jdb-lh-display);
+    letter-spacing: var(--jdb-track-display);
+  }
+
+  .jdb-sec--stacked .jdb-sec__head,
+  .jdb-sec--center .jdb-sec__head {
+    margin-bottom: var(--jdb-s-8);
+  }
+
   .jdb-sec--split .jdb-sec__head {
     margin-bottom: var(--jdb-s-7);
   }
@@ -85,6 +101,20 @@ const hasHead = Boolean(title || eyebrow || lede || Astro.slots.has('actions'));
   /* Split: header column on the left, content on the right, once there's
      room for both. The header sticks while long content scrolls past. */
   @container jdb-sec (min-width: 56rem) {
+    /* The action sits at the end of the title's row. */
+    .jdb-sec--stacked .jdb-sec__head:has(> .jdb-sec__actions) {
+      position: relative;
+      max-width: none;
+      padding-right: 14rem;
+    }
+
+    .jdb-sec--stacked .jdb-sec__head > .jdb-sec__actions {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      margin: 0;
+    }
+
     .jdb-sec--split .jdb-sec__grid {
       display: grid;
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

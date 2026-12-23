@@ -29,7 +29,6 @@ const principles = [
 ---
 <BaseLayout seoTitle={seoTitle} description={description}>
   <Hero variant="intro" class="about-hero">
-    <span class="jdb-eyebrow">About</span>
     <h1>Hello. I’m Josh.</h1>
     <p class="jdb-hero__lede">
       I’m a content strategist focused on data visualization and measurement strategy. I help teams decide what to make, how to measure it, and how to explain the results.
@@ -50,15 +49,15 @@ const principles = [
 
   <Logos />
 
-  <Section layout="split" eyebrow="What I do" title="A practical mix of strategy and execution">
-    <FeatureList items={services} columns={2} />
+  <Section title="A practical mix of strategy and execution">
+    <FeatureList items={services} layout="index" />
   </Section>
 
-  <Section tone="band" eyebrow="How I think about content" title="Four principles behind the work">
+  <Section tone="band" title="Four principles behind the work">
     <FeatureList items={principles} columns={4} />
   </Section>
 
-  <Section layout="split" eyebrow="Experience" title="Where I’ve been">
+  <Section layout="split" title="Where I’ve been">
     <ul class="jdb-timeline">
       <li class="jdb-timeline__item jdb-timeline__item--current">
         <div class="jdb-timeline__role">Content Marketing Strategist</div>
@@ -87,11 +86,11 @@ const principles = [
     </ul>
   </Section>
 
-  <Section eyebrow="Recent articles" title="A few recent notes">
+  <Section title="A few recent notes">
     <a slot="actions" href="/blog/" class="jdb-btn jdb-btn--outline">Browse all posts</a>
-    <div class="jdb-postgrid">
-      {posts.map((post) => (
-        <BlogCard post={post} />
+    <div class="jdb-postgrid jdb-postgrid--lead">
+      {posts.map((post, index) => (
+        <BlogCard post={post} variant={index === 0 ? 'lead' : 'compact'} />
       ))}
     </div>
   </Section>
@@ -118,9 +117,5 @@ const principles = [
   :global(.about-hero__photo) {
     max-width: 26rem;
     margin-inline: auto;
-  }
-
-  :global(.about-hero__photo .jdb-portrait__frame) {
-    box-shadow: var(--jdb-sh-lg);
   }
 </style>

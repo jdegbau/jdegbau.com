@@ -1,0 +1,326 @@
+{
+ "color": [
+  {
+   "name": "navy-950",
+   "value": {
+    "dark": "#0a1526",
+    "light": "#ffffff"
+   },
+   "usage": "Page canvas. The ground everything sits on."
+  },
+  {
+   "name": "navy-900",
+   "value": {
+    "dark": "#0f1f38",
+    "light": "#f5f7fb"
+   },
+   "usage": "Header, footer, alternate sections, generated covers."
+  },
+  {
+   "name": "navy-800",
+   "value": {
+    "dark": "#152a49",
+    "light": "#eef2f8"
+   },
+   "usage": "Brand navy. Cards and panels: things that are clickable or need their own region."
+  },
+  {
+   "name": "navy-700",
+   "value": {
+    "dark": "#223a5e",
+    "light": "#e2e8f2"
+   },
+   "usage": "Raised fill: chips, the selected quiz option."
+  },
+  {
+   "name": "navy-600",
+   "value": {
+    "dark": "#33547e",
+    "light": "#33547e"
+   },
+   "usage": "The logotype's brackets, axis lines and quiet chart marks. Decoration only; never text."
+  },
+  {
+   "name": "orange-500",
+   "value": {
+    "dark": "#ff4d00",
+    "light": "#ff4d00"
+   },
+   "usage": "Brand orange. Fills only: the primary button, the cursor block, the closing panel, the active-nav bar, the story series in a chart. 4.33:1 on navy-800, so never small text on cards."
+  },
+  {
+   "name": "orange-400",
+   "value": {
+    "dark": "#ff7a3d",
+    "light": "#c73d00"
+   },
+   "usage": "Orange as text: every link, on cards and canvas."
+  },
+  {
+   "name": "orange-600",
+   "value": {
+    "dark": "#c73d00",
+    "light": "#c73d00"
+   },
+   "usage": "Orange on white: print and light code fences."
+  },
+  {
+   "name": "orange-hover",
+   "value": {
+    "dark": "#ff6a26",
+    "light": "#ff6a26"
+   },
+   "usage": "Primary button hover fill."
+  },
+  {
+   "name": "on-orange",
+   "value": {
+    "dark": "#0a1526",
+    "light": "#0a1526"
+   },
+   "usage": "Text and icons on orange-500. White on orange is 3.33:1 and fails."
+  },
+  {
+   "name": "fg",
+   "value": {
+    "dark": "#e8ecf4",
+    "light": "#0a1526"
+   },
+   "usage": "Headlines, strong text, input values."
+  },
+  {
+   "name": "fg-dim",
+   "value": {
+    "dark": "#aab4c8",
+    "light": "#4a5873"
+   },
+   "usage": "Body copy and ledes."
+  },
+  {
+   "name": "fg-muted",
+   "value": {
+    "dark": "#8b97b0",
+    "light": "#5b6782"
+   },
+   "usage": "Meta, dates, labels, placeholders. The dimmest readable tone."
+  },
+  {
+   "name": "line",
+   "value": {
+    "dark": "rgba(255, 255, 255, .08)",
+    "light": "rgba(10, 21, 38, .10)"
+   },
+   "usage": "Hairlines between sections and list rows."
+  },
+  {
+   "name": "line-strong",
+   "value": {
+    "dark": "rgba(255, 255, 255, .16)",
+    "light": "rgba(10, 21, 38, .18)"
+   },
+   "usage": "Input borders, outline buttons, the rule above a list."
+  },
+  {
+   "name": "good",
+   "value": {
+    "dark": "#4fd68a",
+    "light": "#157443"
+   },
+   "usage": "Success, growth, 'Ideal' ratings, tip callouts. Always paired with a word or icon."
+  },
+  {
+   "name": "warn",
+   "value": {
+    "dark": "#f2b84b",
+    "light": "#8a5a00"
+   },
+   "usage": "Needs improvement, 'Capable' ratings, watch-out callouts. Always paired with a word or icon."
+  },
+  {
+   "name": "bad",
+   "value": {
+    "dark": "#ff6b6b",
+    "light": "#c52a2a"
+   },
+   "usage": "Errors, decline, 'Poor' ratings, invalid fields. Always paired with a word or icon."
+  }
+ ],
+ "type": [
+  {
+   "name": "meta",
+   "fontSize": "13px",
+   "lineHeight": 1.4,
+   "fontWeight": 500,
+   "usage": "Meta, dates, captions, badges. (--jdb-fs-xs)"
+  },
+  {
+   "name": "ui",
+   "fontSize": "15px",
+   "lineHeight": 1.3,
+   "fontWeight": 600,
+   "letterSpacing": "-0.005em",
+   "usage": "Buttons, nav, form labels, small UI. (--jdb-fs-sm)"
+  },
+  {
+   "name": "body",
+   "fontSize": "17px",
+   "lineHeight": 1.65,
+   "fontWeight": 400,
+   "usage": "Running text on pages. Keep lines near 68 characters. (--jdb-fs-base)"
+  },
+  {
+   "name": "body-article",
+   "fontSize": "18px",
+   "lineHeight": 1.75,
+   "fontWeight": 400,
+   "usage": "Running text in posts. (--jdb-fs-read)"
+  },
+  {
+   "name": "lead",
+   "fontSize": "20px",
+   "lineHeight": 1.65,
+   "fontWeight": 400,
+   "usage": "The paragraph under a title. (--jdb-fs-md)"
+  },
+  {
+   "name": "h4",
+   "fontSize": "24px",
+   "lineHeight": 1.3,
+   "fontWeight": 700,
+   "letterSpacing": "-0.02em",
+   "usage": "h4, card and list titles. (--jdb-fs-lg)"
+  },
+  {
+   "name": "h3",
+   "fontSize": "30px",
+   "lineHeight": 1.1,
+   "fontWeight": 700,
+   "letterSpacing": "-0.02em",
+   "usage": "h3, and titles in a service list. (--jdb-fs-xl)"
+  },
+  {
+   "name": "h2",
+   "fontSize": "42px",
+   "lineHeight": 1.1,
+   "fontWeight": 700,
+   "letterSpacing": "-0.025em",
+   "usage": "h2 inside a post or a narrow column. (--jdb-fs-2xl)"
+  },
+  {
+   "name": "section",
+   "fontSize": "56px",
+   "lineHeight": 1.02,
+   "fontWeight": 800,
+   "letterSpacing": "-0.035em",
+   "usage": "h2 that opens a full-width page section. (--jdb-fs-section)"
+  },
+  {
+   "name": "h1-post",
+   "fontSize": "58px",
+   "lineHeight": 1.02,
+   "fontWeight": 800,
+   "letterSpacing": "-0.035em",
+   "usage": "Post titles, which run long. (--jdb-fs-3xl)"
+  },
+  {
+   "name": "h1",
+   "fontSize": "72px",
+   "lineHeight": 1.02,
+   "fontWeight": 800,
+   "letterSpacing": "-0.035em",
+   "usage": "h1 on a page, and the closing panel's headline. (--jdb-fs-page)"
+  },
+  {
+   "name": "display",
+   "fontSize": "96px",
+   "lineHeight": 0.98,
+   "fontWeight": 800,
+   "letterSpacing": "-0.035em",
+   "usage": "Home hero only. (--jdb-fs-4xl)"
+  }
+ ],
+ "spacing": [
+  {
+   "name": "s-1",
+   "value": "4px",
+   "usage": "Icon-to-label gaps."
+  },
+  {
+   "name": "s-2",
+   "value": "8px",
+   "usage": "Inside a control; between tags."
+  },
+  {
+   "name": "s-3",
+   "value": "12px",
+   "usage": "Label to field; between buttons."
+  },
+  {
+   "name": "s-4",
+   "value": "16px",
+   "usage": "Paragraph spacing; inside small groups."
+  },
+  {
+   "name": "s-5",
+   "value": "24px",
+   "usage": "Card padding; between cards."
+  },
+  {
+   "name": "s-6",
+   "value": "32px",
+   "usage": "Between a heading block and its content."
+  },
+  {
+   "name": "s-7",
+   "value": "40px",
+   "usage": "Between groups inside a section."
+  },
+  {
+   "name": "s-8",
+   "value": "48px",
+   "usage": "Compact section padding."
+  },
+  {
+   "name": "s-9",
+   "value": "64px",
+   "usage": "Section padding on phones."
+  },
+  {
+   "name": "s-10",
+   "value": "80px",
+   "usage": "Between a section's head and a big grid."
+  },
+  {
+   "name": "s-11",
+   "value": "104px",
+   "usage": "Section padding on desktop."
+  }
+ ],
+ "radius": [
+  {
+   "name": "r-sm",
+   "value": "2px",
+   "usage": "Inline code, keyboard keys, the cursor block."
+  },
+  {
+   "name": "r-md",
+   "value": "4px",
+   "usage": "Buttons, inputs, tags, nav pills."
+  },
+  {
+   "name": "r-lg",
+   "value": "8px",
+   "usage": "Cards, covers, panels, callouts, code blocks."
+  },
+  {
+   "name": "r-xl",
+   "value": "12px",
+   "usage": "Large media frames only."
+  },
+  {
+   "name": "r-pill",
+   "value": "999px",
+   "usage": "Status dots and avatars."
+  }
+ ]
+}

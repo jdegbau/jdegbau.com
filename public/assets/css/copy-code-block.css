@@ -7,8 +7,7 @@
   border: 1px solid var(--jdb-line-strong);
   border-radius: var(--jdb-r-lg);
   overflow: hidden;
-  box-shadow: var(--jdb-sh-md);
-  background: #08111f;
+  background: var(--jdb-surface-code);
 }
 
 .copyable-code-block .jdb-code__bar {
@@ -37,7 +36,7 @@
   gap: .45rem;
   border: 1px solid var(--jdb-line-strong);
   border-radius: var(--jdb-r-sm);
-  background: rgba(255, 255, 255, .03);
+  background: var(--jdb-tint);
   color: var(--jdb-fg-dim);
   font-family: var(--jdb-font-mono);
   font-size: var(--jdb-fs-xs);
@@ -47,7 +46,7 @@
 
 .copyable-code-block .jdb-code__copy:hover,
 .copyable-code-block .jdb-code__copy:focus-visible {
-  color: #fff;
+  color: var(--jdb-white);
   border-color: var(--jdb-orange-500);
   background: rgba(255, 77, 0, .08);
 }

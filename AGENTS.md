@@ -27,7 +27,8 @@ Every post gets a generated cover built from its own details (a `cover:` scene i
 - Blog posts live in `src/content/blog/`. Use `.mdx` for a post that embeds components and plain `.md` otherwise (see "Writing posts with components" in `src/components/README.md`).
 - Check `public/assets/css/main.css` for an existing class or pattern before adding styles, and avoid reusing its class names (e.g. `jdb-tabs` is the header nav).
 - Keep page-specific logic in pages or layouts when possible.
-- Use the existing site design tokens (`--jdb-*`) and layout classes from the current codebase.
+- Use the existing site design tokens (`--jdb-*`) and layout classes from the current codebase. Token values live in `design/tokens.json`; after editing it run `npm run tokens`, and never edit a generated block by hand.
+- Run `npm run check:design` after style changes. It fails on raw colors, off-scale type or radii, shadows, new breakpoints, low contrast, and out-of-date generated files.
 - Favor clear, explicit prop names over hardcoded assumptions.
 - Before building page UI, check the component catalog and reuse a component when its purpose and visual contract fit; do not force a component onto a genuinely page-specific layout.
 

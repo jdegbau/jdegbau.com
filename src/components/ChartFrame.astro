@@ -18,8 +18,12 @@ interface Props {
   table?: { columns: string[]; rows: (string | number)[][] };
   /** Element for the title. Use h3 inside posts; the default p suits standalone charts. */
   titleAs?: 'p' | 'h2' | 'h3' | 'h4';
-  /** `plain` drops the card surface, for charts inside an existing card. */
-  surface?: 'card' | 'plain';
+  /**
+   * `plain` drops the card surface, for charts inside an existing card.
+   * `bleed` runs the chart to the edges of its parent and keeps the source
+   * line on the page's container (used by the home hero's `plot` slot).
+   */
+  surface?: 'card' | 'plain' | 'bleed';
   class?: string;
 }
 
@@ -41,7 +45,7 @@ const hasFoot = Boolean(source || table);
   </div>
 
   {hasFoot && (
-    <div class="jdb-chartframe__foot">
+    <div class:list={['jdb-chartframe__foot', { 'jdb-container': surface === 'bleed' }]}>
       {source && <p class="jdb-chartframe__source">{source}</p>}
       {table && (
         <details class="jdb-chartframe__data">
@@ -84,6 +88,30 @@ const hasFoot = Boolean(source || table);
   @media (min-width: 48rem) {
     .jdb-chartframe--card {
       padding: var(--jdb-s-6) var(--jdb-s-6) var(--jdb-s-5);
+    }
+  }
+
+  .jdb-chartframe--bleed .jdb-chartframe__chart {
+    height: 17rem;
+    border-bottom: 2px solid var(--jdb-navy-600);
+  }
+
+  .jdb-chartframe--bleed .jdb-chartframe__foot {
+    margin-top: 0;
+    padding-block: var(--jdb-s-3);
+    border-top: 0;
+  }
+
+  /* The axis runs edge to edge; the line runs margin to margin, so it starts
+     under the page's text and ends at its right edge. */
+  .jdb-chartframe--bleed :global(.jdb-trend) {
+    width: auto;
+    margin-inline: calc(max(0px, (100cqi - var(--jdb-maxw)) / 2) + var(--jdb-gutter));
+  }
+
+  @container jdb-hero (min-width: 72rem) {
+    .jdb-chartframe--bleed .jdb-chartframe__chart {
+      height: 27rem;
     }
   }
 
@@ -146,7 +174,7 @@ const hasFoot = Boolean(source || table);
   }
 
   .jdb-chartframe__data summary:hover {
-    color: #fff;
+    color: var(--jdb-white);
   }
 
   .jdb-chartframe__table {

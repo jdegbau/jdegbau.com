@@ -98,13 +98,14 @@ const wasUpdated = post.updated !== post.date;
     font-size: var(--jdb-fs-sm);
     font-weight: var(--jdb-fw-medium);
     color: var(--jdb-fg);
-    background: rgba(255, 255, 255, .04);
+    background: var(--jdb-tint);
     border: 1px solid var(--jdb-line-strong);
     border-radius: var(--jdb-r-pill);
   }
 
   .jdb-article-header__title {
     max-width: 22ch;
+    font-size: var(--jdb-fs-3xl);
     margin-bottom: var(--jdb-s-5);
   }
 
@@ -151,7 +152,6 @@ const wasUpdated = post.updated !== post.date;
   :global(.jdb-article-header__cover) {
     border: 1px solid var(--jdb-line-strong);
     border-radius: var(--jdb-r-lg);
-    box-shadow: var(--jdb-sh-lg);
   }
 
   .jdb-article-header__photo {
@@ -180,8 +180,8 @@ const wasUpdated = post.updated !== post.date;
   }
 
   @container jdb-hero (max-width: 55.99rem) {
-    :global(.jdb-article-header__cover) {
-      aspect-ratio: 16 / 9 !important;
+    .jdb-article-header__photo {
+      aspect-ratio: 16 / 9;
     }
   }
 </style>

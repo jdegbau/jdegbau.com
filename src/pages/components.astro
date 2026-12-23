@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ChartTypeAssessment from '../components/ChartTypeAssessment.astro';
 import ChartPickerQuiz from '../components/ChartPickerQuiz.astro';
+import tokens from '../../design/tokens.json';
+import { contrast } from '../lib/contrast.mjs';
 import DataStoryBestPractices from '../components/DataStoryBestPractices.astro';
 import FAQAccordion from '../components/FAQAccordion.astro';
 import BlogCard from '../components/BlogCard.astro';
@@ -219,64 +221,33 @@ const explorer = [
 ];
 const componentCount = explorer.slice(1).reduce((total, group) => total + group.files.length, 0);
 
-// Token reference. Ratios are the WCAG values verified in the comments of
-// public/assets/css/main.css (section 1); keep them in sync with that file.
+// Token reference, read from design/tokens.json (the source main.css is
+// generated from), with contrast worked out here, so it can't go stale.
+const hexOf = Object.fromEntries(tokens.color.map((color) => [color.name, color.dark]));
+const swatch = (name: string) => {
+  const pair = tokens.contrast.find((entry) => entry.text === name);
+  return {
+    token: `--jdb-${name}`,
+    hex: hexOf[name],
+    role: tokens.color.find((color) => color.name === name)?.usage,
+    ratio: pair?.on.map((ground) => `${contrast(hexOf[name], hexOf[ground]).toFixed(2)}:1 on ${ground}`).join(', '),
+  };
+};
 const colorGroups = [
-  {
-    name: 'Surfaces',
-    swatches: [
-      { token: '--jdb-navy-950', hex: '#0a1526', role: 'Page canvas' },
-      { token: '--jdb-navy-900', hex: '#0f1f38', role: 'Header, footer, drawer' },
-      { token: '--jdb-navy-800', hex: '#152a49', role: 'Cards and panels (brand navy)' },
-      { token: '--jdb-navy-700', hex: '#223a5e', role: 'Raised surface, secondary fill' },
-      { token: '--jdb-navy-600', hex: '#33547e', role: 'Logotype brackets, quiet strokes' },
-    ],
-  },
-  {
-    name: 'Orange',
-    swatches: [
-      { token: '--jdb-orange-500', hex: '#ff4d00', role: 'Primary buttons and graphics (brand orange)', ratio: '5.50:1 with navy text on it' },
-      { token: '--jdb-orange-400', hex: '#ff7a3d', role: 'Links on cards', ratio: '5.55:1 on cards, 7.06:1 on canvas' },
-      { token: '--jdb-orange-600', hex: '#c73d00', role: 'Orange on white (print)', ratio: '5.13:1 on white' },
-    ],
-  },
-  {
-    name: 'Text',
-    swatches: [
-      { token: '--jdb-fg', hex: '#e8ecf4', role: 'Headings and primary text', ratio: '12.15:1 on cards' },
-      { token: '--jdb-fg-dim', hex: '#aab4c8', role: 'Body copy', ratio: '6.90:1 on cards' },
-      { token: '--jdb-fg-muted', hex: '#8b97b0', role: 'Meta, dates, labels', ratio: '4.90:1 on cards' },
-    ],
-  },
-  {
-    name: 'Status',
-    note: 'All three pass 7.76:1 or better on canvas and cards.',
-    swatches: [
-      { token: '--jdb-good', hex: '#4fd68a', role: 'Passing, growth' },
-      { token: '--jdb-warn', hex: '#f2b84b', role: 'Needs improvement' },
-      { token: '--jdb-bad', hex: '#ff6b6b', role: 'Errors, decline' },
-    ],
-  },
+  { name: 'Surfaces', swatches: ['navy-950', 'navy-900', 'navy-800', 'navy-700', 'navy-600'].map(swatch) },
+  { name: 'Orange', swatches: ['orange-500', 'orange-400', 'orange-600', 'orange-hover'].map(swatch) },
+  { name: 'Text', swatches: ['fg', 'fg-dim', 'fg-muted', 'on-orange'].map(swatch) },
+  { name: 'Status', swatches: ['good', 'warn', 'bad'].map(swatch) },
 ];
 
-const typeScale = [
-  { token: '--jdb-fs-4xl', px: '48–76', role: 'Home hero', display: true },
-  { token: '--jdb-fs-3xl', px: '48', role: 'h1', display: true },
-  { token: '--jdb-fs-2xl', px: '38', role: 'h2', display: true },
-  { token: '--jdb-fs-xl', px: '30', role: 'h3', display: true },
-  { token: '--jdb-fs-lg', px: '24', role: 'h4, card titles', display: true },
-  { token: '--jdb-fs-md', px: '20', role: 'Lead paragraph', display: false },
-  { token: '--jdb-fs-base', px: '17', role: 'Body copy', display: false },
-  { token: '--jdb-fs-sm', px: '15', role: 'Nav, labels, small UI', display: false },
-  { token: '--jdb-fs-xs', px: '13', role: 'Meta, timestamps, badges', display: false },
-];
+const typeScale = [...tokens.type].reverse().map((step) => ({
+  token: `--jdb-${step.name}`,
+  max: step.max,
+  role: step.usage,
+  display: step.weight >= 700,
+}));
 
-const spaceScale = [
-  { token: '--jdb-s-1', rem: 0.25 }, { token: '--jdb-s-2', rem: 0.5 }, { token: '--jdb-s-3', rem: 0.75 },
-  { token: '--jdb-s-4', rem: 1 }, { token: '--jdb-s-5', rem: 1.5 }, { token: '--jdb-s-6', rem: 2 },
-  { token: '--jdb-s-7', rem: 2.5 }, { token: '--jdb-s-8', rem: 3 }, { token: '--jdb-s-9', rem: 4 },
-  { token: '--jdb-s-10', rem: 5 }, { token: '--jdb-s-11', rem: 6.5 },
-];
+const spaceScale = tokens.space.map((step) => ({ token: `--jdb-${step.name}`, px: step.px, role: step.usage }));
 
 const sampleMatrixRows = [
   { chartType: 'Line', trends: 'Ideal', compare: 'Capable', composition: 'Poor', distribution: 'Poor', bestFor: 'Traffic over time, ranking trends' },
@@ -323,14 +294,14 @@ const sampleMatrixRows = [
         <section class="tokens" aria-labelledby="tokens-title">
           <header class="tokens__head">
             <h2 id="tokens-title">Tokens</h2>
-            <p>Components use these custom properties from <code>public/assets/css/main.css</code>, never raw values. Contrast ratios are WCAG 2.1 and verified, not estimated.</p>
+            <p>Components use these custom properties, never raw values. They come from <code>design/tokens.json</code>: edit it, run <code>npm run tokens</code>, and the site, covers, video, and brand book files all update. Contrast ratios are WCAG 2.1, worked out from the same file.</p>
           </header>
 
           <div class="tokens__block" id="tokens-color" data-spec>
             <h3>Color</h3>
             {colorGroups.map((group) => (
               <div class="swatch-group">
-                <p class="swatch-group__name">{group.name}{group.note && <span> {group.note}</span>}</p>
+                <p class="swatch-group__name">{group.name}</p>
                 <ul class="swatches">
                   {group.swatches.map((swatch) => (
                     <li class="swatch">
@@ -352,7 +323,7 @@ const sampleMatrixRows = [
             <ol class="type-scale">
               {typeScale.map((step) => (
                 <li class="type-step">
-                  <span class="type-step__meta"><code>{step.token}</code> {step.px}px, {step.role}</span>
+                  <span class="type-step__meta"><code>{step.token}</code> up to {step.max}. {step.role}</span>
                   <span class:list={['type-step__sample', step.display ? 'type-step__sample--display' : 'type-step__sample--body']} style={`font-size: var(${step.token});`}>
                     {step.display ? 'Chart the decision, not the data' : 'Lead with the takeaway, then show the evidence that backs it up.'}
                   </span>
@@ -369,7 +340,7 @@ const sampleMatrixRows = [
                 <li class="space-step">
                   <code>{step.token}</code>
                   <span class="space-step__bar" style={`width: var(${step.token});`}></span>
-                  <span class="space-step__px">{step.rem * 16}px</span>
+                  <span class="space-step__px">{step.px}</span>
                 </li>
               ))}
             </ol>
@@ -483,13 +454,21 @@ const sampleMatrixRows = [
             </Section>
           </Spec>
 
-          <Spec name="Hero" id="component-hero" what="Page header: a compact intro, the home page's display headline, a full-width hero with an optional background image, or a split hero. Anything in the media slot sits beside the text." props="variant, backgroundImage, imageSrc, imageAlt, containerWidth, class (slots: default, media)" flush>
+          <Spec name="Hero" id="component-hero" what="Page header: a compact intro, the home page's display headline, a full-width hero with an optional background image, or a split hero. The media slot sits beside the text; the plot slot draws a chart across the hero's own graph paper." props="variant, backgroundImage, imageSrc, imageAlt, containerWidth, class (slots: default, media, plot)" flush>
             <div class="variant">
               <p class="variant__label"><code>variant="intro"</code></p>
               <Hero variant="intro" containerWidth="narrow">
-                <span class="jdb-eyebrow">About</span>
                 <h2>Compact page introduction</h2>
                 <p class="jdb-hero__lede">A concise introduction with the same structure used across informational pages.</p>
+              </Hero>
+            </div>
+            <div class="variant">
+              <p class="variant__label"><code>slot="plot"</code> (the home page)</p>
+              <Hero variant="intro">
+                <h2>A chart drawn on the hero's own graph paper</h2>
+                <ChartFrame slot="plot" surface="bleed" source="Sample data.">
+                  <TrendChart fit="fill" values={sampleTrend} event={{ index: 6, label: 'Rewrite shipped' }} valueLabel="+74%" valueNote="weekly signups" label="Line chart: weekly signups hover near 42, then climb to 73." />
+                </ChartFrame>
               </Hero>
             </div>
             <div class="variant">
@@ -516,13 +495,13 @@ const sampleMatrixRows = [
             </div>
           </Spec>
 
-          <Spec name="FeatureList" id="component-featurelist" what="A short list of services, principles, or deliverables on hairlines, each with a ChartGlyph or a number." props="items, columns, headingLevel, class">
+          <Spec name="FeatureList" id="component-featurelist" what="A short list of services, principles, or deliverables on hairlines, each with an optional ChartGlyph. The index layout sets them as a ruled list with large titles." props="items, layout, columns, headingLevel, class">
             <FeatureList items={sampleFeatures} columns={4} />
-            <p class="demo-label">Without glyphs, items are numbered</p>
-            <FeatureList items={sampleFeatures.map(({ title, text }) => ({ title, text }))} columns={4} />
+            <p class="demo-label"><code>layout="index"</code></p>
+            <FeatureList items={sampleFeatures} layout="index" />
           </Spec>
 
-          <Spec name="CallToAction" id="component-calltoaction" what="The one clear next step that ends every page. The closing variant is the page's last word, on graph paper with Josh's photo." props="title, primary, secondary, signup, signupLabel, text, prompt, price, note, variant, headingLevel">
+          <Spec name="CallToAction" id="component-calltoaction" what="The one clear next step that ends every page. The closing variant is the page's last word: a solid orange band when it's the only thing in its section." props="title, primary, secondary, signup, signupLabel, text, prompt, price, note, variant, headingLevel">
             <CallToAction
               title="Stuck on a content or measurement question?"
               text="Book a focused one-hour call and leave with practical next steps."
@@ -532,6 +511,8 @@ const sampleMatrixRows = [
               headingLevel="h3"
             />
             <p class="demo-label"><code>variant="closing"</code></p>
+            <section class="jdb-section">
+              <div class="jdb-container">
             <CallToAction
               variant="closing"
               title="Have a content or measurement question?"
@@ -540,6 +521,8 @@ const sampleMatrixRows = [
               secondary={{ href: '/contact/', label: 'Send a note first' }}
               headingLevel="h3"
             />
+              </div>
+            </section>
             <p class="demo-label"><code>signup="primary"</code> (the end of every post)</p>
             <CallToAction
               prompt="Found this useful?"
@@ -550,6 +533,8 @@ const sampleMatrixRows = [
               headingLevel="h3"
             />
             <p class="demo-label"><code>variant="closing" signup="secondary"</code></p>
+            <section class="jdb-section">
+              <div class="jdb-container">
             <CallToAction
               variant="closing"
               title="Want help applying this to your own content?"
@@ -558,6 +543,8 @@ const sampleMatrixRows = [
               signup="secondary"
               headingLevel="h3"
             />
+              </div>
+            </section>
           </Spec>
 
           <Spec name="ContactForm" id="component-contactform" what="Three-field contact form with autofill hints, errors shown only after interaction, and a double-submit guard." props="action, demo">
@@ -576,12 +563,18 @@ const sampleMatrixRows = [
             <FAQAccordion items={sampleFaqs} />
           </Spec>
 
-          <Spec name="BlogCard" id="component-blogcard" what="Post teaser with its generated cover, where the whole card is one link and one tab stop. The featured variant sits side by side when there's room." props="post, variant, headingLevel">
+          <Spec name="BlogCard" id="component-blogcard" what="Post teaser with its generated cover, where the whole card is one link and one tab stop. Featured leads the blog index; lead and compact make a front-page grid." props="post, variant, headingLevel">
             <div class="demo-narrow">
               <BlogCard post={samplePost} />
             </div>
             <p class="demo-label"><code>variant="featured"</code></p>
             <BlogCard post={samplePost} variant="featured" />
+            <p class="demo-label"><code>variant="lead"</code> with <code>variant="compact"</code>, in <code>jdb-postgrid--lead</code></p>
+            <div class="jdb-postgrid jdb-postgrid--lead">
+              <BlogCard post={samplePost} variant="lead" />
+              <BlogCard post={samplePost} variant="compact" />
+              <BlogCard post={samplePost} variant="compact" />
+            </div>
           </Spec>
 
           <Spec name="RelatedPosts" id="component-relatedposts" what="Three posts ranked by shared tags, falling back to the newest. Renders BlogCard." props="current, tags, limit, title">
@@ -704,7 +697,7 @@ const sampleMatrixRows = [
             </div>
           </Spec>
 
-          <Spec name="Steps" id="component-steps" what="Numbered how-to steps on a connecting rail. Wrap a normal ordered list." props="label, layout">
+          <Spec name="Steps" id="component-steps" what="Numbered steps on a connecting rail, or along a chart axis in a row. Wrap a normal ordered list." props="label, layout">
             <div class="demo-narrow">
               <Steps label="How to read a Sankey chart">
                 <ol>
@@ -837,7 +830,7 @@ const sampleMatrixRows = [
             </div>
           </Spec>
 
-          <Spec name="TrendChart" id="component-trendchart" what="A line chart with one annotated event, in SVG with no library. Gray before the event, orange after; it draws itself in once." props="values, label, event, valueLabel, startLabel, endLabel, animate, class">
+          <Spec name="TrendChart" id="component-trendchart" what="A line chart with one annotated event, in SVG with no library. Gray before the event, orange after; it draws itself in once." props="values, label, event, valueLabel, valueNote, fit, startLabel, endLabel, animate, class">
             <div class="demo-narrow">
               <TrendChart values={sampleTrend} event={{ index: 6, label: 'Rewrite shipped' }} valueLabel="+74%" label="Line chart: weekly signups hover near 42, then climb to 73." />
             </div>
@@ -875,7 +868,7 @@ const sampleMatrixRows = [
             <ChartPickerQuiz />
           </Spec>
 
-          <Spec name="DataStoryBestPractices" id="component-datastorybestpractices" what="Grid of data storytelling guidelines." props="items" flush>
+          <Spec name="DataStoryBestPractices" id="component-datastorybestpractices" what="Data storytelling tips for the data viz guide, set in a FeatureList." props="items" flush>
             <DataStoryBestPractices />
           </Spec>
         </div>
@@ -1045,7 +1038,7 @@ const sampleMatrixRows = [
 
   .explorer a:hover {
     color: var(--jdb-fg);
-    background: rgba(255, 255, 255, .04);
+    background: var(--jdb-tint);
   }
 
   /* The open file: the one place orange is used in the explorer. */
@@ -1195,10 +1188,6 @@ const sampleMatrixRows = [
     font-family: var(--jdb-font-mono);
     font-size: var(--jdb-fs-xs);
     color: var(--jdb-fg);
-  }
-
-  .swatch-group__name span {
-    color: var(--jdb-fg-muted);
   }
 
   .swatches {

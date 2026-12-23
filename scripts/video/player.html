@@ -20,9 +20,28 @@
   @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2); }
   /* Brand: design system "jdegbau" v2. Schibsted Grotesk for everything people read; JetBrains Mono only in the logotype.
      One orange focal point per view (the story series); orange as text is orange-400; text on orange is navy. */
-  :root { --navy-950: #0a1526; --navy-900: #0f1f38; --navy-800: #152a49; --navy-700: #223a5e; --navy-600: #33547e;
-    --fg: #e8ecf4; --fg-dim: #aab4c8; --fg-muted: #8b97b0; --orange-500: #ff4d00; --orange-400: #ff7a3d; --on-orange: #0a1526;
-    --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.16); --good: #4fd68a; --bad: #ff6b6b; }
+  /* tokens:start — generated from design/tokens.json by `npm run tokens`; edit there, not here */
+  :root {
+    --navy-950: #0a1526;
+    --navy-900: #0f1f38;
+    --navy-800: #152a49;
+    --navy-700: #223a5e;
+    --navy-600: #33547e;
+    --orange-500: #ff4d00;
+    --orange-400: #ff7a3d;
+    --orange-600: #c73d00;
+    --orange-hover: #ff6a26;
+    --on-orange: #0a1526;
+    --fg: #e8ecf4;
+    --fg-dim: #aab4c8;
+    --fg-muted: #8b97b0;
+    --line: rgba(255, 255, 255, .08);
+    --line-strong: rgba(255, 255, 255, .16);
+    --good: #4fd68a;
+    --warn: #f2b84b;
+    --bad: #ff6b6b;
+  }
+/* tokens:end */
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--navy-950); overflow: hidden; }
   #frame { position: relative; overflow: hidden; color: var(--fg); font-family: "Schibsted Grotesk", sans-serif; background: var(--navy-950); }
@@ -89,8 +108,9 @@ const logo = (size, x, y, t, cursor = true, opacity = 1) => {
 
 // ---------- radar ----------
 const RAINBOW = ['#ff6b6b', '#f2b84b', '#4fd68a', '#4cc9f0', '#a78bfa'];
-const ORANGE = '#ff4d00';
-const GREY = '#8b97b0';
+const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const ORANGE = token('--orange-500');
+const GREY = token('--fg-muted');
 
 /**
  * opts: cx, cy, r, axes[], series[{vals, color, fill, dash, width, p, dim}], min, max,

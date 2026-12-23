@@ -225,7 +225,6 @@ const chartTypes = [
 <section class="jdb-section chart-assessment">
   <div class="jdb-container jdb-container--wide">
     <div class="jdb-section__head">
-      <p class="jdb-eyebrow">Chart system</p>
       <h2 class="jdb-section__title">Chart type assessment</h2>
       <p class="jdb-section__sub">
         Each card names the job a chart does best, when to reach for it, and the SEO question it answers, with a small on-brand preview.
@@ -273,7 +272,6 @@ const chartTypes = [
     border: 1px solid var(--jdb-line-strong);
     border-radius: var(--jdb-r-xl);
     background: linear-gradient(180deg, rgba(15,31,56,0.96), rgba(17,30,52,0.88));
-    box-shadow: var(--jdb-sh-sm);
     min-height: 100%;
   }
 
@@ -293,13 +291,13 @@ const chartTypes = [
 
   .chart-card h3 {
     margin: 0;
-    font-size: clamp(1.2rem, 1rem + 0.4vw, 1.5rem);
+    font-size: var(--jdb-fs-lg);
   }
 
   .chart-card__summary {
     margin: 0;
     color: var(--jdb-fg-dim);
-    font-size: 0.96rem;
+    font-size: var(--jdb-fs-sm);
     line-height: 1.6;
   }
 
@@ -317,7 +315,7 @@ const chartTypes = [
     background: rgba(255, 77, 0, 0.14);
     border: 1px solid rgba(255, 77, 0, 0.28);
     color: #fef3ec;
-    font-size: 0.75rem;
+    font-size: var(--jdb-fs-xs);
     font-weight: var(--jdb-fw-semibold);
   }
 
@@ -352,7 +350,7 @@ const chartTypes = [
     grid-template-columns: 1.4fr 1fr 0.9fr;
     grid-template-rows: 1fr 1.2fr 0.8fr;
     gap: 4px;
-    background: rgba(255,255,255,0.02);
+    background: var(--jdb-tint);
     border-radius: var(--jdb-r-md);
   }
 
@@ -360,7 +358,7 @@ const chartTypes = [
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.72rem;
+    font-size: var(--jdb-fs-xs);
     font-weight: var(--jdb-fw-bold);
     color: rgba(255,255,255,0.9);
     border-radius: 8px;
@@ -594,7 +592,7 @@ const chartTypes = [
   .donut-total {
     position: absolute;
     z-index: 1;
-    font-size: 0.8rem;
+    font-size: var(--jdb-fs-xs);
     font-weight: var(--jdb-fw-bold);
     color: var(--jdb-fg);
   }

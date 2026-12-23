@@ -114,7 +114,7 @@ const gallerySize = project.gallery.some((shot) => shot.device === 'browser') ? 
     </div>
   </Hero>
 
-  <Section layout="split" eyebrow="What it is" title={`${project.name} in short`}>
+  <Section layout="split" title={`${project.name} in short`}>
     <div class="project-overview">
       <div class="jdb-prose">
         {project.overview.map((paragraph) => <p set:html={paragraph} />)}
@@ -123,12 +123,12 @@ const gallerySize = project.gallery.some((shot) => shot.device === 'browser') ? 
     </div>
   </Section>
 
-  <Section tone="band" eyebrow="Features" title="What it does">
+  <Section tone="band" title="What it does">
     <FeatureList items={project.features} columns={3} />
   </Section>
 
   {project.gallery.length > 0 && (
-    <Section eyebrow="Screenshots" title={`${project.name}, screen by screen`}>
+    <Section title={`${project.name}, screen by screen`}>
       <ul class:list={['project-gallery', `project-gallery--${gallerySize}`]} role="list">
         {project.gallery.map((shot) => (
           <li><ScreenshotFrame {...shot} clip={shot.device === 'browser' ? undefined : '28rem'} /></li>
@@ -138,14 +138,14 @@ const gallerySize = project.gallery.some((shot) => shot.device === 'browser') ? 
   )}
 
   {project.story.map((block, index) => (
-    <Section layout="split" tone={index % 2 ? 'band' : 'page'} eyebrow={index === 0 ? 'Background' : 'Under the hood'} title={block.heading} tight>
+    <Section layout="split" tone={index % 2 ? 'band' : 'page'} title={block.heading} tight>
       <div class="jdb-prose">
         {block.paragraphs.map((paragraph) => <p set:html={paragraph} />)}
       </div>
     </Section>
   ))}
 
-  <Section eyebrow="More projects" title="Other things I’ve built">
+  <Section title="Other things I’ve built">
     <ul class="project-others" role="list">
       {others.map((other) => (
         <li>

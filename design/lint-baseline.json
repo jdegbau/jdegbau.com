@@ -1,0 +1,71 @@
+{
+  "public/assets/css/main.css": {
+    "color": 28,
+    "font-size": 3,
+    "radius": 1
+  },
+  "public/assets/css/copy-code-block.css": {
+    "color": 1
+  },
+  "src/components/AuthorBox.astro": {
+    "color": 1
+  },
+  "src/components/BookingEmbed.astro": {
+    "color": 3
+  },
+  "src/components/ChartTypeAssessment.astro": {
+    "color": 41,
+    "radius": 9,
+    "breakpoint": 1
+  },
+  "src/components/ContactForm.astro": {
+    "color": 2
+  },
+  "src/components/DownloadCard.astro": {
+    "color": 1
+  },
+  "src/components/Logotype.astro": {
+    "font-size": 5,
+    "color": 3
+  },
+  "src/components/Navigation.astro": {
+    "color": 1
+  },
+  "src/components/Portrait.astro": {
+    "color": 1
+  },
+  "src/components/PostCover.astro": {
+    "color": 1
+  },
+  "src/components/PostMeta.astro": {
+    "color": 1
+  },
+  "src/components/ScreenshotFrame.astro": {
+    "radius": 2,
+    "color": 1
+  },
+  "src/components/Sidenote.astro": {
+    "breakpoint": 1
+  },
+  "src/components/VideoEmbed.astro": {
+    "color": 1
+  },
+  "src/layouts/BaseLayout.astro": {
+    "color": 4,
+    "radius": 1,
+    "font-size": 1
+  },
+  "src/pages/components.astro": {
+    "color": 1,
+    "font-size": 1
+  },
+  "src/pages/contact.astro": {
+    "breakpoint": 1
+  },
+  "src/pages/seo-helpline.astro": {
+    "breakpoint": 1
+  },
+  "src/pages/_components/Spec.astro": {
+    "color": 1
+  }
+}

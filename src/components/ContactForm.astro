@@ -5,7 +5,6 @@ const { action, demo = false } = Astro.props;
 <form class="contact-form" action={action} method="POST" accept-charset="UTF-8" data-contact-form>
   <header class="contact-form__header">
     <div>
-      <span class="jdb-eyebrow">New message</span>
       <h2>Start the conversation</h2>
       <p>I usually reply within two business days.</p>
     </div>
@@ -75,22 +74,9 @@ const { action, demo = false } = Astro.props;
     position: relative;
     display: grid;
     gap: var(--jdb-s-5);
-    padding: clamp(1.25rem, 3vw, 2.5rem);
-    overflow: hidden;
-    border: 1px solid var(--jdb-line-strong);
-    border-radius: var(--jdb-r-md);
-    background: linear-gradient(155deg, rgba(21, 42, 73, .96), rgba(15, 31, 56, .96));
-    box-shadow: var(--jdb-sh-md);
-  }
-
-  .contact-form::before {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: linear-gradient(90deg, var(--jdb-orange-500), rgba(255, 77, 0, .12) 72%, transparent);
-    content: '';
+    padding: var(--jdb-s-6);
+    border-radius: var(--jdb-r-lg);
+    background: var(--jdb-surface-card);
   }
 
   .contact-form__header {

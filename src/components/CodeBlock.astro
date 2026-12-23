@@ -16,11 +16,10 @@ const { language = 'text', code = '' } = Astro.props;
 <style>
   .jdb-code {
     margin: var(--jdb-s-7) 0;
-    background: #08111f;
+    background: var(--jdb-surface-code);
     border: 1px solid var(--jdb-line-strong);
     border-radius: var(--jdb-r-lg);
     overflow: hidden;
-    box-shadow: var(--jdb-sh-md);
   }
 
   .jdb-code__bar {
@@ -57,8 +56,8 @@ const { language = 'text', code = '' } = Astro.props;
 
   .jdb-code__copy:hover,
   .jdb-code__copy:focus {
-    color: #fff;
-    background: rgba(255,255,255,.06);
+    color: var(--jdb-white);
+    background: var(--jdb-tint);
   }
 
   .jdb-code__copy .jdb-icon {
@@ -76,7 +75,7 @@ const { language = 'text', code = '' } = Astro.props;
     overflow-x: auto;
     background: var(--jdb-navy-950);
     font-family: var(--jdb-font-mono);
-    font-size: 0.95rem;
+    font-size: var(--jdb-fs-sm);
     line-height: 1.6;
     white-space: pre;
   }

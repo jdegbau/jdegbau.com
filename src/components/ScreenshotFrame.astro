@@ -115,7 +115,6 @@ const hasSlot = Astro.slots.has('default');
     overflow: hidden;
     background: var(--jdb-surface-code);
     border: 1px solid var(--jdb-line-strong);
-    box-shadow: 0 24px 60px rgba(2, 6, 16, 0.45);
   }
 
   .jdb-shot--browser .jdb-shot__device {
@@ -182,7 +181,7 @@ const hasSlot = Astro.slots.has('default');
     overflow: hidden;
     padding: .15rem .6rem;
     font-family: var(--jdb-font-mono);
-    font-size: .7rem;
+    font-size: var(--jdb-fs-xs);
     color: var(--jdb-fg-muted);
     white-space: nowrap;
     text-overflow: ellipsis;

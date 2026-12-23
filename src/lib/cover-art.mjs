@@ -21,6 +21,7 @@
  */
 import { SCENES, SCENE_DRAW } from './cover-scenes.mjs';
 import { custom, imageScene } from './cover-bespoke.mjs';
+import { brand } from './brand-tokens.mjs';
 
 const DRAW_SCENE = { ...SCENE_DRAW, custom };
 
@@ -62,13 +63,13 @@ export const KINDS = Object.keys(KIND_USES);
 
 // Hex values (not CSS variables) so the same SVG renders inside satori/resvg.
 const C = {
-  bg: '#0f1f38',
+  bg: brand.navy900,
   grid: 'rgba(255,255,255,0.05)',
-  ink: '#33547e',
+  ink: brand.navy600,
   inkSoft: 'rgba(51,84,126,0.55)',
-  muted: '#8b97b0',
-  fg: '#e8ecf4',
-  accent: '#ff4d00',
+  muted: brand.fgMuted,
+  fg: brand.fg,
+  accent: brand.orange500,
 };
 
 export const W = 1200;
