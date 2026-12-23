@@ -66,7 +66,7 @@
   --jdb-navy-800: #152a49;  /* Brand navy. Cards and panels: things that are clickable or need their own region. */
   --jdb-navy-700: #223a5e;  /* Raised fill: chips, the selected quiz option. */
   --jdb-navy-600: #33547e;  /* The logotype's brackets, axis lines and quiet chart marks. Decoration only; never text. */
-  --jdb-orange-500: #ff4d00;  /* Brand orange. Fills only: the primary button, the cursor block, the closing panel, the active-nav bar, the story series in a chart. 4.33:1 on navy-800, so never small text on cards. 5.50:1 on navy-950, 4.96:1 on navy-900, 4.33:1 on navy-800 */
+  --jdb-orange-500: #ff4d00;  /* Brand orange. Fills only: the primary button, the cursor block, the active-nav bar, the story series in a chart. 4.33:1 on navy-800, so never small text on cards. 5.50:1 on navy-950, 4.96:1 on navy-900, 4.33:1 on navy-800 */
   --jdb-orange-400: #ff7a3d;  /* Orange as text: every link, on cards and canvas. 7.06:1 on navy-950, 6.36:1 on navy-900, 5.55:1 on navy-800 */
   --jdb-orange-600: #c73d00;  /* Orange on white: print and light code fences. */
   --jdb-orange-hover: #ff6a26;  /* Primary button hover fill. */
@@ -91,7 +91,7 @@
   --jdb-fs-2xl: clamp(1.875rem, 1.45rem + 1.75vw, 2.625rem);  /* 42px. h2 inside a post or a narrow column. */
   --jdb-fs-section: clamp(2.125rem, 1.5rem + 2.5vw, 3.5rem);  /* 56px. h2 that opens a full-width page section. */
   --jdb-fs-3xl: clamp(2.375rem, 1.6rem + 3.2vw, 3.625rem);  /* 58px. Post titles, which run long. */
-  --jdb-fs-page: clamp(2.5rem, 1.5rem + 3.9vw, 4.5rem);  /* 72px. h1 on a page, and the closing panel's headline. */
+  --jdb-fs-page: clamp(2.5rem, 1.5rem + 3.9vw, 4.5rem);  /* 72px. h1 on a page, and the closing section's headline. */
   --jdb-fs-4xl: clamp(2.875rem, 1.1rem + 6.4vw, 6rem);  /* 96px. Home hero only. */
 
   /* Space (4px base) */
@@ -146,10 +146,6 @@
   --jdb-c-heading:       var(--jdb-fg);
   --jdb-c-link:          var(--jdb-orange-400); /* orange as text, on any surface */
   --jdb-c-link-hover:    var(--jdb-white);
-  /* Inputs stay navy wells on every surface, the orange panel included, so
-     their text colors are fixed here instead of inherited. */
-  --jdb-c-input:             var(--jdb-fg);
-  --jdb-c-input-placeholder: var(--jdb-fg-muted);
   --jdb-c-cta-bg:        var(--jdb-orange-500);
   --jdb-c-cta-text:      var(--jdb-on-orange);
   --jdb-c-cta-hover:     var(--jdb-orange-hover);
@@ -980,9 +976,9 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: var(--jdb-white); }
 .jdb-field label { font-family: var(--jdb-font-sans); font-size: var(--jdb-fs-xs); color: var(--jdb-fg-muted); }
 .jdb-input, .jdb-textarea {
   width: 100%; background: var(--jdb-navy-950); border: 1px solid var(--jdb-line-strong); border-radius: var(--jdb-r-md);
-  padding: .8rem .9rem; font-family: var(--jdb-font-body); font-size: var(--jdb-fs-base); color: var(--jdb-c-input);
+  padding: .8rem .9rem; font-family: var(--jdb-font-body); font-size: var(--jdb-fs-base); color: var(--jdb-fg);
 }
-.jdb-input::placeholder, .jdb-textarea::placeholder { color: var(--jdb-c-input-placeholder); }
+.jdb-input::placeholder, .jdb-textarea::placeholder { color: var(--jdb-fg-muted); }
 .jdb-input:focus, .jdb-textarea:focus { outline: none; border-color: var(--jdb-orange-500); box-shadow: var(--jdb-glow); }
 .jdb-textarea { resize: vertical; min-height: 8rem; }
 .jdb-input:user-invalid, .jdb-textarea:user-invalid { border-color: var(--jdb-bad); }

@@ -46,7 +46,7 @@
     "dark": "#ff4d00",
     "light": "#ff4d00"
    },
-   "usage": "Brand orange. Fills only: the primary button, the cursor block, the closing panel, the active-nav bar, the story series in a chart. 4.33:1 on navy-800, so never small text on cards."
+   "usage": "Brand orange. Fills only: the primary button, the cursor block, the active-nav bar, the story series in a chart. 4.33:1 on navy-800, so never small text on cards."
   },
   {
    "name": "orange-400",
@@ -228,7 +228,7 @@
    "lineHeight": 1.02,
    "fontWeight": 800,
    "letterSpacing": "-0.035em",
-   "usage": "h1 on a page, and the closing panel's headline. (--jdb-fs-page)"
+   "usage": "h1 on a page, and the closing section's headline. (--jdb-fs-page)"
   },
   {
    "name": "display",

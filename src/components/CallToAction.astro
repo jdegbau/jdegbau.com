@@ -6,10 +6,10 @@
  *
  * Variants:
  *   default  a navy panel, for the end of a post or inside a section
- *   closing  the page's last word: a solid orange band, edge to edge (the
- *            logotype's cursor block, scaled up), with Josh's photo and a
- *            reply-time promise. Text on it is navy. Use once per page, in
- *            its own `jdb-section` > `jdb-container`.
+ *   closing  the page's last word: a page-size headline on the hero's graph
+ *            paper, edge to edge, with Josh's photo and a reply-time
+ *            promise. The main button is the only orange on it. Use once per
+ *            page, in its own `jdb-section` > `jdb-container`.
  *
  * Newsletter: set `signup` instead of linking a button to #newsletter, and
  * the signup form (NewsletterSignup) appears right in the panel.
@@ -111,7 +111,6 @@ const closing = variant === 'closing';
           emphasis="secondary"
           intro="Or get new guides by email"
           placement="cta"
-         
           class="jdb-cta-block__signup"
         />
       )}
@@ -166,28 +165,33 @@ const closing = variant === 'closing';
     font-size: var(--jdb-fs-sm);
   }
 
-  /* Closing: the section itself turns orange, so the band runs edge to edge
-     while the copy stays on the page's container. */
+  /* Closing: the section carries the hero's graph paper, upside down (it
+     fades in toward the footer), so the page ends the way it began. */
   :global(.jdb-section:has(> .jdb-container > .jdb-cta-block--closing)) {
-    border-top: 0;
-    background: var(--jdb-orange-500);
+    position: relative;
+  }
+
+  :global(.jdb-section:has(> .jdb-container > .jdb-cta-block--closing))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--jdb-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--jdb-grid-line) 1px, transparent 1px);
+    background-size: var(--jdb-grid-size) var(--jdb-grid-size);
+    background-position: -1px -1px;
+    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 100%);
+            mask-image: linear-gradient(to top, #000 35%, transparent 100%);
   }
 
   .jdb-cta-block--closing {
-    --jdb-fg: var(--jdb-on-orange);
-    --jdb-fg-dim: var(--jdb-on-orange);
-    --jdb-fg-muted: var(--jdb-on-orange);
-    --jdb-c-heading: var(--jdb-on-orange);
-    --jdb-c-link: var(--jdb-on-orange);
-    --jdb-c-link-hover: var(--jdb-on-orange);
-    --jdb-line: color-mix(in srgb, var(--jdb-on-orange) 35%, transparent);
-    --jdb-line-strong: var(--jdb-on-orange);
+    position: relative;
     flex-direction: column;
     align-items: stretch;
     gap: var(--jdb-s-7);
     margin: 0;
     padding: 0;
-    color: var(--jdb-on-orange);
     background: none;
     border: 0;
     border-radius: 0;
@@ -214,31 +218,11 @@ const closing = variant === 'closing';
   }
 
   .jdb-cta-block--closing :global(.jdb-cta__price strong) {
-    color: var(--jdb-on-orange);
+    color: var(--jdb-fg);
   }
 
-  /* Orange can't sit on orange: the main button inverts to navy, and focus
-     rings follow. */
-  .jdb-cta-block--closing :global(.jdb-btn--primary) {
-    color: var(--jdb-white);
-    background: var(--jdb-on-orange);
-  }
-
-  .jdb-cta-block--closing :global(.jdb-btn--primary:hover) {
-    background: var(--jdb-navy-800);
-  }
-
-  .jdb-cta-block--closing :global(.jdb-btn--outline:hover) {
-    color: var(--jdb-white);
-    background: var(--jdb-on-orange);
-  }
-
-  .jdb-cta-block--closing :global(:focus-visible) {
-    outline-color: var(--jdb-on-orange);
-  }
-
-  /* The band is the page's one orange moment, so the footer's signup button
-     right below it steps back to an outline. */
+  /* One primary button per view: the footer's signup button right below this
+     one steps back to an outline. */
   :global(body:has(.jdb-section > .jdb-container > .jdb-cta-block--closing) .jdb-footer .jdb-btn--primary) {
     color: var(--jdb-fg);
     background: transparent;
