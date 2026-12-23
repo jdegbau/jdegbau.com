@@ -8,8 +8,12 @@ import type { Post } from '../lib/posts';
 
 interface Props {
   post: Post;
-  /** `featured`: wide, side-by-side card for leading a list. */
-  variant?: 'default' | 'featured';
+  /**
+   * `featured`: side by side, for leading a list.
+   * `lead`: stacked and large, the first post in a `jdb-postgrid--lead`.
+   * `compact`: small cover beside the title, for the posts next to a lead.
+   */
+  variant?: 'default' | 'featured' | 'lead' | 'compact';
   headingLevel?: 'h2' | 'h3';
 }
 
@@ -22,13 +26,13 @@ const published = new Date(`${post.date}T12:00:00Z`);
   <PostCover
     seed={post.coverSeed}
     cover={post.cover}
-    label={post.topicLabel}
+    label={variant === 'compact' ? undefined : post.topicLabel}
     ratio={variant === 'featured' ? '4/3' : '16/9'}
     class="jdb-post__cover"
   />
   <div class="jdb-post__body">
     <Heading class="jdb-post__title"><a href={post.url}>{post.title}</a></Heading>
-    <p class="jdb-post__excerpt">{post.excerpt}</p>
+    {variant !== 'compact' && <p class="jdb-post__excerpt">{post.excerpt}</p>}
     <div class="jdb-post__meta">
       <time datetime={post.date}>{published.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</time>
       <span aria-hidden="true">·</span>
@@ -46,18 +50,25 @@ const published = new Date(`${post.date}T12:00:00Z`);
     container: jdb-post / inline-size;
   }
 
+  /* No panel: the cover is the picture, the text sits on the page. The cover's
+     frame carries the hover state, so the whole card still reads as one link. */
   .jdb-post {
     position: relative;
     display: flex;
     flex-direction: column;
+    gap: var(--jdb-s-5);
     height: 100%;
-    overflow: hidden;
   }
 
-  .jdb-post:hover {
-    border-color: color-mix(in srgb, var(--jdb-orange-500) 70%, transparent);
-    box-shadow: var(--jdb-sh-md);
-    transform: translateY(var(--jdb-lift));
+  :global(.jdb-post__cover) {
+    flex: 0 0 auto;
+    border: 1px solid var(--jdb-line-strong);
+    border-radius: var(--jdb-r-lg);
+    transition: border-color var(--jdb-t-fast);
+  }
+
+  .jdb-post:hover :global(.jdb-post__cover) {
+    border-color: var(--jdb-orange-500);
   }
 
   .jdb-post:hover :global(.jdb-post__cover svg:not(.jdb-glyph)) {
@@ -65,25 +76,20 @@ const published = new Date(`${post.date}T12:00:00Z`);
   }
 
   .jdb-post:has(.jdb-post__title a:focus-visible) {
+    border-radius: var(--jdb-r-lg);
     outline: 2px solid var(--jdb-orange-500);
-    outline-offset: 2px;
-  }
-
-  :global(.jdb-post__cover) {
-    flex: 0 0 auto;
-    border-bottom: 1px solid var(--jdb-line);
+    outline-offset: var(--jdb-s-2);
   }
 
   .jdb-post__body {
     display: flex;
     flex-direction: column;
     flex: 1;
-    padding: var(--jdb-s-5) var(--jdb-s-5) var(--jdb-s-5);
   }
 
   .jdb-post__title {
     font-size: var(--jdb-fs-lg);
-    line-height: 1.15;
+    line-height: var(--jdb-lh-tight);
     margin: 0 0 var(--jdb-s-3);
   }
 
@@ -111,7 +117,6 @@ const published = new Date(`${post.date}T12:00:00Z`);
   }
 
   .jdb-post__excerpt {
-    flex: 1;
     margin: 0;
     font-size: var(--jdb-fs-sm);
     line-height: 1.55;
@@ -125,44 +130,58 @@ const published = new Date(`${post.date}T12:00:00Z`);
     display: flex;
     align-items: center;
     gap: var(--jdb-s-2);
-    margin-top: var(--jdb-s-5);
-    padding-top: var(--jdb-s-4);
-    border-top: 1px solid var(--jdb-line);
+    margin-top: var(--jdb-s-4);
     font-size: var(--jdb-fs-xs);
     color: var(--jdb-fg-muted);
   }
 
-  /* Featured: cover beside the text once the card is wide enough. */
+  .jdb-post--lead .jdb-post__title,
+  .jdb-post--featured .jdb-post__title {
+    font-size: var(--jdb-fs-2xl);
+    letter-spacing: var(--jdb-track-display);
+    line-height: var(--jdb-lh-display);
+    margin-bottom: var(--jdb-s-4);
+  }
+
+  .jdb-post--lead .jdb-post__excerpt,
+  .jdb-post--featured .jdb-post__excerpt {
+    max-width: 56ch;
+    font-size: var(--jdb-fs-base);
+  }
+
+  .jdb-post--compact {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--jdb-s-4);
+    align-items: start;
+  }
+
+  .jdb-post--compact .jdb-post__title {
+    margin: 0;
+    font-size: var(--jdb-fs-md);
+  }
+
+  .jdb-post--compact .jdb-post__meta {
+    margin-top: var(--jdb-s-2);
+  }
+
+  /* Side by side once the card has the room. */
+  @container jdb-post (min-width: 28rem) {
+    .jdb-post--compact {
+      gap: var(--jdb-s-5);
+    }
+
+    .jdb-post--compact .jdb-post__title {
+      font-size: var(--jdb-fs-lg);
+    }
+  }
+
   @container jdb-post (min-width: 44rem) {
     .jdb-post--featured {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    }
-
-    .jdb-post--featured :global(.jdb-post__cover) {
-      height: 100%;
-      aspect-ratio: auto !important;
-      min-height: 20rem;
-      border-bottom: 0;
-      border-right: 1px solid var(--jdb-line);
-    }
-
-    .jdb-post--featured .jdb-post__body {
-      justify-content: center;
-      padding: var(--jdb-s-8) var(--jdb-s-7);
-    }
-
-    .jdb-post--featured .jdb-post__title {
-      font-size: var(--jdb-fs-2xl);
-      letter-spacing: -0.025em;
-      line-height: 1.05;
-      margin-bottom: var(--jdb-s-4);
-    }
-
-    .jdb-post--featured .jdb-post__excerpt {
-      flex: 0 0 auto;
-      font-size: var(--jdb-fs-base);
-      -webkit-line-clamp: 4;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--jdb-s-8);
+      align-items: center;
     }
   }
 </style>

@@ -11,8 +11,28 @@
   @font-face { font-family: "Schibsted Grotesk"; font-weight: 700; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2); }
   @font-face { font-family: "Schibsted Grotesk"; font-weight: 800; src: url(../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-800-normal.woff2); }
   @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2); }
-  :root { --navy-950: #0a1526; --navy-800: #152a49; --navy-700: #223a5e; --navy-600: #33547e; --fg: #e8ecf4; --fg-dim: #aab4c8; --fg-muted: #8b97b0;
-    --orange-500: #ff4d00; --orange-400: #ff7a3d; --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.16); --good: #4fd68a; --warn: #f2b84b; --bad: #ff6b6b; }
+  /* tokens:start — generated from design/tokens.json by `npm run tokens`; edit there, not here */
+  :root {
+    --navy-950: #0a1526;
+    --navy-900: #0f1f38;
+    --navy-800: #152a49;
+    --navy-700: #223a5e;
+    --navy-600: #33547e;
+    --orange-500: #ff4d00;
+    --orange-400: #ff7a3d;
+    --orange-600: #c73d00;
+    --orange-hover: #ff6a26;
+    --on-orange: #0a1526;
+    --fg: #e8ecf4;
+    --fg-dim: #aab4c8;
+    --fg-muted: #8b97b0;
+    --line: rgba(255, 255, 255, .08);
+    --line-strong: rgba(255, 255, 255, .16);
+    --good: #4fd68a;
+    --warn: #f2b84b;
+    --bad: #ff6b6b;
+  }
+/* tokens:end */
   @page { size: 8.5in 11in; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--navy-950); color: var(--fg-dim); font: 400 13px/1.5 "Schibsted Grotesk", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

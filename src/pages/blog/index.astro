@@ -19,7 +19,6 @@ const description = 'Insights, tips, and guides on content strategy, data visual
   canonical="/blog/"
 >
   <Hero variant="intro" containerWidth="wide">
-    <span class="jdb-eyebrow">Blog</span>
     <h1>{seoTitle}</h1>
     <p class="jdb-hero__lede">{mission}</p>
     <NewsletterSignup buttonLabel="Get new posts by email" placement="blog-hero" class="blog-hero__signup" />
@@ -29,7 +28,6 @@ const description = 'Insights, tips, and guides on content strategy, data visual
     <div class="jdb-container">
       {latest && (
         <div class="blog-lead">
-          <p class="jdb-eyebrow">Latest</p>
           <BlogCard post={latest} variant="featured" headingLevel="h2" />
         </div>
       )}

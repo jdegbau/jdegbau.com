@@ -1,16 +1,19 @@
 ---
 /**
  * A short list of things offered or believed: services, principles,
- * deliverables. Each item gets a ChartGlyph (or a two-digit number), a
- * title, and a sentence or two. Items sit on a hairline, not in boxes,
+ * deliverables. Each item gets a title, a sentence or two, and optionally a
+ * ChartGlyph. They're never numbered: use Steps when the order matters. Items sit on a hairline, not in boxes,
  * because they aren't clickable (unless given an href).
+ *
+ * `layout="index"` sets them as full-width ruled rows with large titles, for
+ * the few things that matter most on a page (the services).
  */
 import ChartGlyph from './ChartGlyph.astro';
 
 interface Item {
   title: string;
   text: string;
-  /** ChartGlyph name. Without one, the item is numbered. */
+  /** ChartGlyph name. */
   glyph?: 'trend' | 'compare' | 'search' | 'hierarchy' | 'code' | 'measure' | 'flow' | 'part' | 'scatter' | 'funnel' | 'heatmap' | 'slope' | 'dumbbell' | 'histogram' | 'radar';
   /** Makes the item a link (e.g. to the matching guide or page). */
   href?: string;
@@ -20,23 +23,27 @@ interface Props {
   items: Item[];
   /** Columns on wide screens. Fewer columns are used when there isn't room. */
   columns?: 2 | 3 | 4;
+  /** `index`: one ruled row per item. Ignores `columns`. */
+  layout?: 'grid' | 'index';
   headingLevel?: 'h3' | 'h4';
   class?: string;
 }
 
-const { items, columns = 4, headingLevel = 'h3', class: className } = Astro.props;
+const { items, columns = 4, layout = 'grid', headingLevel = 'h3', class: className } = Astro.props;
 const Heading = headingLevel;
 ---
 
-<ul class:list={['jdb-features', `jdb-features--${columns}`, className]} role="list">
-  {items.map((item, index) => {
+<ul class:list={['jdb-features', layout === 'index' ? 'jdb-features--index' : `jdb-features--${columns}`, className]} role="list">
+  {items.map((item) => {
     const Tag = item.href ? 'a' : 'div';
     return (
       <li class="jdb-features__item">
         <Tag class:list={['jdb-features__inner', { 'jdb-features__inner--link': item.href }]} href={item.href}>
-          <span class="jdb-features__mark" aria-hidden="true">
-            {item.glyph ? <ChartGlyph name={item.glyph} size={28} /> : String(index + 1).padStart(2, '0')}
-          </span>
+          {item.glyph && (
+            <span class="jdb-features__mark" aria-hidden="true">
+              <ChartGlyph name={item.glyph} size={layout === 'index' ? 56 : 40} />
+            </span>
+          )}
           <Heading class="jdb-features__title">{item.title}</Heading>
           <p class="jdb-features__text">{item.text}</p>
         </Tag>
@@ -87,19 +94,9 @@ const Heading = headingLevel;
   }
 
   .jdb-features__mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
+    display: block;
     margin-bottom: var(--jdb-s-4);
     color: var(--jdb-fg-dim);
-    background: var(--jdb-surface-band);
-    border: 1px solid var(--jdb-line);
-    border-radius: var(--jdb-r-md);
-    font-size: var(--jdb-fs-sm);
-    font-weight: var(--jdb-fw-bold);
-    font-variant-numeric: tabular-nums;
   }
 
   .jdb-features__title {
@@ -112,5 +109,48 @@ const Heading = headingLevel;
   .jdb-features__text {
     margin: 0;
     font-size: var(--jdb-fs-base);
+  }
+
+  /* Index: glyph, title, text on one ruled row. */
+  .jdb-features--index {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-bottom: 1px solid var(--jdb-line-strong);
+  }
+
+  .jdb-features--index .jdb-features__inner {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--jdb-s-2) var(--jdb-s-5);
+    padding-block: var(--jdb-s-6);
+  }
+
+  .jdb-features--index .jdb-features__mark {
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .jdb-features--index .jdb-features__title {
+    margin: 0;
+    font-size: var(--jdb-fs-xl);
+    line-height: var(--jdb-lh-tight);
+  }
+
+  @media (min-width: 62rem) {
+    .jdb-features--index .jdb-features__inner {
+      grid-template-columns: 5fr 6fr 3.5rem;
+      gap: var(--jdb-s-6);
+      align-items: center;
+      padding-block: var(--jdb-s-7);
+    }
+
+    .jdb-features--index .jdb-features__title {
+      grid-area: 1 / 1;
+      font-size: var(--jdb-fs-2xl);
+      letter-spacing: var(--jdb-track-display);
+    }
+
+    .jdb-features--index .jdb-features__text { grid-area: 1 / 2; }
+    .jdb-features--index .jdb-features__mark { grid-area: 1 / 3; }
   }
 </style>

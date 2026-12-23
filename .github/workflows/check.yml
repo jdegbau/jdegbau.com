@@ -28,5 +28,5 @@ jobs:
       - name: Build site
         run: npm run build
 
-      - name: Check links and HTML
+      - name: Check design tokens, links and HTML
         run: npm run check

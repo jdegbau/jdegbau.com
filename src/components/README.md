@@ -42,10 +42,12 @@ Notes:
 Purpose: Compact blog post teaser card.
 Location: `src/components/BlogCard.astro`
 Notes:
-- Props: `post`, `variant?: default | featured`, `headingLevel?: h2 | h3` (default `h3`).
+- Props: `post`, `variant?: default | featured | lead | compact`, `headingLevel?: h2 | h3` (default `h3`).
+- The cover is the card: there's no panel around the text.
 - Shows the post's generated `PostCover` with its topic label, the title, a three-line excerpt, the date, and reading time. Cards never show `featured_image`.
 - The whole card is clickable: the title link stretches over the card. Don't add other links inside the card body; they'd sit under the stretched link.
 - `featured` sits side by side (cover left, text right) when the card is at least 44rem wide, and stacks like a normal card otherwise. Use it to lead the blog index.
+- `lead` (large, stacked) and `compact` (small cover beside the title, no excerpt) go together in `<div class="jdb-postgrid jdb-postgrid--lead">`: the first card is the `lead`, up to three `compact` cards run beside it. Home and About use it.
 
 ### ChartTypeAssessment
 Purpose: Showcase of chart types and usage guidance for the SEO visualization post.
@@ -63,11 +65,10 @@ Notes:
 - Reusable anywhere a guided recommendation tool is needed.
 
 ### DataStoryBestPractices
-Purpose: Shared card-based storytelling guidance module.
+Purpose: Data storytelling tips for the data viz guide.
 Location: `src/components/DataStoryBestPractices.astro`
 Notes:
-- Accepts an optional `items` prop for custom content.
-- Designed for best-practice callouts in posts and landing pages.
+- Optional `items: { glyph, title, text }[]` replaces the default tips. Renders a `FeatureList`; for anything else, use `FeatureList` directly.
 
 ### FAQAccordion
 Purpose: Reusable FAQ accordion for post-level or site-wide Q&A sections.
@@ -84,7 +85,7 @@ Purpose: End-of-page call to action with a headline, one line of context, and on
 Location: `src/components/CallToAction.astro`
 Notes:
 - Props: `title`, `primary: { href, label }`, optional `secondary`, `signup?: primary | secondary`, `signupLabel`, `text`, `prompt` (short sentence-case line, default "Next step"), `price: { amount, unit }`, `note` (closing variant only; default "I usually reply within two business days."), `variant?: default | closing`, `headingLevel` (`h2` default or `h3`).
-- `closing` is the page's last word: centered on graph paper (it bookends the hero), with Josh's photo, name, and `note` above a display-size headline. Use it once per page, as the final section. `default` is a navy panel for the end of a post or inside a section.
+- `closing` is the page's last word: Josh's photo, name, and `note` above a page-size headline, left-aligned on the hero's graph paper, which runs edge to edge and fades in toward the footer. The main button is the only orange on it, and the footer's signup button turns to an outline so nothing competes with it. The graph paper appears when the component sits alone in `<section class="jdb-section"><div class="jdb-container">`, which is how every page uses it. Use it once per page, as the final section.
 - The primary button carries the arrow (`jdb-btn--arrow`). Both buttons have `data-jdb-track` attributes for Tag Manager.
 - Every page should end with a clear next step; use this instead of hand-building a CTA section.
 - Newsletter CTAs: never link a button to `#newsletter`. Set `signup` and the form appears in the panel. `signup="primary"` makes the form the main action (no `primary` needed) and turns `secondary` into a quiet text link under it. `signup="secondary"` keeps the `primary` button and puts the form, with an outline button, below it in place of `secondary`.
@@ -144,7 +145,8 @@ Notes:
 Purpose: A page section with an optional header (eyebrow, title, lede) above or beside its content.
 Location: `src/components/Section.astro`
 Notes:
-- Props: `title?`, `eyebrow?`, `lede?`, `layout?: stacked | split | center`, `tone?: page | band`, `width?: default | narrow`, `tight?`, `headingLevel?: h2 | h3`, `id?`, `class?`. Slots: default (content) and `actions` (a link or button under the header).
+- Props: `title?`, `eyebrow?`, `lede?`, `layout?: stacked | split | center`, `tone?: page | band`, `width?: default | narrow`, `tight?`, `headingLevel?: h2 | h3`, `id?`, `class?`. Slots: default (content) and `actions` (a link or button at the end of the title row, or under it on narrow screens).
+- Titles use `--jdb-fs-section` when the header spans the section (`stacked`, `center`) and `--jdb-fs-2xl` in the narrow `split` column.
 - Use it instead of hand-building `<section class="jdb-section">` plus `jdb-section__head` markup.
 - `split` puts the header in a left column that stays in view while the content scrolls, once the section is at least 56rem wide (container query); it stacks below that. Use it to break up a run of stacked sections.
 - `tone="band"` is the raised navy for alternating sections.
@@ -161,8 +163,9 @@ Notes:
 Purpose: Reusable hero section with intro, home, full-width, and split variants.
 Location: `src/components/Hero.astro`
 Notes:
-- Props: `variant?: intro | home | full | split`, `backgroundImage?`, `imageSrc?`, `imageAlt?`, `containerWidth?`, `class?`. Slots: default (text) and `media`.
-- Anything in the `media` slot (a `ChartFrame`, a `Portrait`) sits beside the text on wide screens and below it on narrow ones, on any variant. The home page puts a `TrendChart` there; About puts Josh's portrait.
+- Props: `variant?: intro | home | full | split`, `backgroundImage?`, `imageSrc?`, `imageAlt?`, `containerWidth?`, `class?`. Slots: default (text), `media`, and `plot`.
+- Anything in the `media` slot (a `ChartFrame`, a `Portrait`) sits beside the text on wide screens and below it on narrow ones, on any variant. About puts Josh's portrait there.
+- The `plot` slot draws a chart across the hero's own graph paper, so the hero is the chart. Give it a `ChartFrame surface="bleed"` holding a `TrendChart fit="fill"`. From 72rem the chart slides up beside the text, so the line has to stay flat on the left; below that it sits under the text. The home page is the only place it's used.
 - `home` is the display-size headline used once, on the home page, with the blinking cursor (`<span class="jdb-cursor">`).
 - Supports an intro variant for compact page headings, with `containerWidth="narrow"` or `containerWidth="wide"`.
 - Supports a full-width variant with optional `backgroundImage` (works on any variant). The overlay darkens the left side, so pick a darker image or one with a quiet left edge; text on a bright image won't meet contrast.
@@ -207,7 +210,7 @@ Notes:
 Purpose: A line chart with one annotated event, drawn in SVG with no chart library.
 Location: `src/components/TrendChart.astro`
 Notes:
-- Props: `values` (oldest first), `label` (required text alternative stating the point), `event?: { index, label }`, `valueLabel?` (e.g. "+65%"), `startLabel?`, `endLabel?`, `animate?` (default true), `class?`.
+- Props: `values` (oldest first), `label` (required text alternative stating the point), `event?: { index, label }`, `valueLabel?` (e.g. "+65%"), `valueNote?` (a few words under it), `fit?: ratio | fill` (`fill` takes its parent's height, for the hero), `startLabel?`, `endLabel?`, `animate?` (default true), `class?`.
 - Gray before the event, orange after it: the story is the change. Labels are HTML over the SVG, so they stay readable at any width.
 - Draws itself in once when it scrolls into view; under `prefers-reduced-motion` it just appears. Without JavaScript it draws on load.
 - Wrap it in `ChartFrame`. For interactive or non-line charts, use `ChartPlayground`.
@@ -216,7 +219,7 @@ Notes:
 Purpose: The standard wrapper for every chart: takeaway title, explanation, chart, source, data table.
 Location: `src/components/ChartFrame.astro`
 Notes:
-- Props: `title` (the takeaway as a sentence), `dek?` (what's plotted: measure, unit, period), `source?`, `table?: { columns, rows }` (adds a "View the data" disclosure), `titleAs?: p | h2 | h3 | h4` (use `h3` in posts), `surface?: card | plain`, `class?`.
+- Props: `title` (the takeaway as a sentence), `dek?` (what's plotted: measure, unit, period), `source?`, `table?: { columns, rows }` (adds a "View the data" disclosure), `titleAs?: p | h2 | h3 | h4` (use `h3` in posts), `surface?: card | plain | bleed` (`bleed` runs the chart to its parent's edges and keeps the source line on the page column), `class?`.
 - Write titles as findings ("Clicks rose 65% after the refresh"), not labels ("Clicks by week").
 - Illustrative or sample data must say so in `source`.
 
@@ -224,8 +227,9 @@ Notes:
 Purpose: A short list of services, principles, or deliverables.
 Location: `src/components/FeatureList.astro`
 Notes:
-- Props: `items: { title, text, glyph?, href? }[]`, `columns?: 2 | 3 | 4`, `headingLevel?`, `class?`.
-- Items sit on a hairline, not in boxes (they aren't clickable unless given `href`). Each gets its `ChartGlyph`, or a two-digit number when there's no glyph.
+- Props: `items: { title, text, glyph?, href? }[]`, `layout?: grid | index`, `columns?: 2 | 3 | 4`, `headingLevel?`, `class?`.
+- Items sit on a hairline, not in boxes (they aren't clickable unless given `href`). `glyph` adds a `ChartGlyph`, always bare, never in a tinted tile. Items are never numbered; use `Steps` when order matters.
+- `layout="index"` is a ruled list with large titles, one row each: title, text, glyph. Use it for the services on a page; use the grid for supporting points.
 - Services use the same glyph as their blog topic: content `hierarchy`, data visualization `compare`, measurement `trend`, SEO `search`.
 
 ### Testimonial + TestimonialGroup
@@ -248,7 +252,7 @@ Purpose: A short case study: problem, what was done, result, and one headline nu
 Location: `src/components/CaseStudyCard.astro`
 Notes:
 - Props: `title`, `client?`, `problem`, `approach`, `result`, `metric?: { value, label }`, `glyph?`, `href?`, `headingLevel?`, `class?`.
-- With `href`, the whole card links to the full write-up (stretched title link) and lifts on hover.
+- With `href`, the whole card links to the full write-up (stretched title link) and its frame turns orange on hover.
 - Real engagements only. Describe the client generically ("B2B manufacturer") unless you have permission to name them.
 
 ### ProjectCard
@@ -356,7 +360,7 @@ Notes:
 - Desktop (64rem and up): the logotype on the left; the page links, a hairline, search, and two call-to-action buttons grouped on the right. The current page gets the brand's orange cursor bar under its label.
 - Both of the site's next steps are buttons in the header, on purpose: the SEO Helpline as an outline button, then Contact (labeled "Work with me") last as the standard primary button (orange, navy text, arrow). Keep the plain link list to three items. The order is About, Blog, GTM Templates, then SEO Helpline and Contact.
 - External links open in a new tab and show an external-link icon plus screen-reader text.
-- The header sits flat on the page at the top and gains a glass surface, hairline, and shadow once the page scrolls. Its height never changes, so anything pinned under it (the post share bar, the table of contents) can use `--jdb-header-h`.
+- The header sits flat on the page at the top and gains a glass surface and hairline once the page scrolls. Its height never changes, so anything pinned under it (the post share bar, the table of contents) can use `--jdb-header-h`.
 - Mobile: a search icon and a menu button (two bars that cross into an X). The menu is full screen under the header: large links on graph paper, the current page marked with the logotype's block cursor, and the SEO Helpline and Contact as full-width buttons at the bottom with the email address under it.
 - While the menu is open the page behind it is `inert` and doesn't scroll; Escape closes it and returns focus to the menu button, and it closes itself if the window grows to the desktop layout.
 
@@ -415,7 +419,7 @@ Notes:
 Purpose: Numbered how-to steps on a connecting rail.
 Location: `src/components/Steps.astro`
 Notes:
-- `layout="row"` puts short steps side by side, with the rail running across, once the container is at least 52rem wide. Use it for three to five short steps; long steps read better in the default column.
+- `layout="row"` puts short steps side by side along a chart axis, with a tick at each step and an orange point at the last, once the container is at least 52rem wide. Use it for three to five short steps; long steps read better in the default column.
 - Wrap a normal ordered list (a markdown `1.` list in MDX). A bold phrase at the start of an item reads as the step title.
 - Optional `label` names the group for screen readers.
 - Images inside items get spacing and rounded corners.
@@ -553,15 +557,21 @@ Post bodies get `jdb-prose jdb-prose--article` (in `src/pages/blog/[slug].astro`
 Older posts contain raw HTML from the site's previous CSS framework (`columns`, `card`, `notification`, `is-size-7`, `has-text-grey`, …). `main.css` section 38 maps that markup onto the current design so those posts match. Don't use those classes in new posts; use `ChartFrame`, `Callout`, and the other components instead.
 
 ## Brand and type
-The visual rules live in the tokens at the top of `public/assets/css/main.css`; the components page shows them.
+The values live in `design/tokens.json`, and everything else is generated from it.
+
+- **Change a value:** edit `design/tokens.json`, then run `npm run tokens`. It rewrites the token block in `main.css`, `src/lib/brand-tokens.mjs` (covers and social cards), the video and cheat sheet templates, and `design/brand-book.tokens.json` (the token file for the "jdegbau" brand book artifact, which is updated by hand from it).
+- **Check your work:** `npm run check:design` (also part of `npm run check` and CI) fails when a generated file is out of date, a text color misses its contrast minimum, or a style uses a raw color, an off-scale font size or radius, a blurred shadow, or a new breakpoint. Older exceptions are counted in `design/lint-baseline.json`; the counts may go down, never up. After removing some, or for a deliberate exception, run `npm run check:design -- --update`. `--list` prints them all.
+
+The rules:
 - **Two faces, two jobs.** Schibsted Grotesk (`--jdb-font-sans`) sets everything people read: headlines, UI, body. JetBrains Mono (`--jdb-font-mono`) is only for what is literally code: the logotype, code samples, `kbd`. Don't set labels, dates, or buttons in mono.
-- **Headlines carry the page.** Large, heavy, tightly tracked (`--jdb-track-display` / `--jdb-track-heading`). Heading sizes are fluid between a phone size and a desktop size.
-- **Graph paper is the one texture.** It appears behind heroes (`--jdb-grid-line`, `--jdb-grid-size`, under a soft orange wash, `--jdb-hero-wash`), on generated post covers, behind the closing call to action, which bookends the hero, and behind the author sign-off at the end of posts. Don't add other washes or textures.
+- **Headlines carry the page.** Large, heavy, tightly tracked (`--jdb-track-display` / `--jdb-track-heading`). Each size has one job: `--jdb-fs-4xl` the home hero, `--jdb-fs-page` a page's h1 and the closing section, `--jdb-fs-3xl` post titles, `--jdb-fs-section` section titles, `--jdb-fs-2xl` h2s in posts and narrow columns. All are fluid between a phone size and a desktop size.
+- **Graph paper is the one texture.** It appears behind heroes (`--jdb-grid-line`, `--jdb-grid-size`, under a soft orange wash, `--jdb-hero-wash`), on generated post covers, behind the closing call to action, and behind the author sign-off at the end of posts. Don't add other washes or textures.
 - **Images: covers, charts, and one photo treatment.** Post cards use `PostCover` art, never raw photos (a photo on a cover goes through `scene: image`, which tones it navy). Photos use the `graded` treatment (`Portrait`, article header images, the 404 clip). Client logos are one color (`Logos`).
 - **Bailey is part of the site.** Josh's dog appears in his portrait, the data viz guide's header, the 404 page clip, and the footer status bar ("supervised by Bailey", linking to `/about/#bailey`). Keep the cameos small and occasional.
-- **Orange is a signal.** The brand orange marks the main action and the current location (the active nav item, the cursor in the logotype and home headline). Don't use it for decoration.
+- **Orange is a signal.** The brand orange marks the main action, the current location (the active nav item, the cursor in the logotype and home headline), and the point of a chart. Never use it as a section or panel background, or for decoration. Fills use `--jdb-orange-500`; orange text, links included, uses `--jdb-orange-400`.
 - **Labels are plain.** Eyebrows are short, sentence-case, and only used where the heading alone would be ambiguous. No `//`, `#`, or `$` prefixes, no all caps.
 - **Fewer boxes.** Use a hairline rule and spacing to group content; reserve filled cards for things that are clickable or need their own region.
+- **Flat.** Nothing on the page casts a shadow. `--jdb-sh-float` is only for things that float over it: search, menus, and the like.
 - **Motion is quiet and purposeful.** One easing curve (`--jdb-ease`) and three durations. The only motion: the logotype and home-hero cursor blink, charts drawing their line in once (`TrendChart`), a short crossfade between pages (cross-document view transitions), the post share bar sliding in, and hover/press feedback on things you can click. All of it is off under `prefers-reduced-motion`.
 
 ## Interaction guidelines (UX principles)
@@ -571,7 +581,7 @@ These rules come from established UX research (the "Laws of UX" collection at la
 - **Fewer, clearer choices (Hick's Law, Choice Overload).** One primary button per view, at most one secondary. Keep the main nav to five items.
 - **Follow conventions (Jakob's Law).** The logo goes home, `/` and Ctrl/⌘+K open search, Escape closes overlays, external links are marked, visited links in prose look visited, and posts show breadcrumbs.
 - **Respond fast (Doherty Threshold).** Give feedback in under 400ms: press states on buttons, "Sending…" on submit, data prefetched on intent.
-- **Hover means clickable (Similarity, Uniform Connectedness).** Only links lift on hover (`--jdb-lift`). Static cards and non-link tags don't react.
+- **Hover means clickable (Similarity, Uniform Connectedness).** Only links react to hover: a clickable card's frame turns orange, and nothing lifts. Static cards and non-link tags don't react.
 - **Group by proximity and region (Proximity, Common Region).** Use the spacing scale: tight inside a group, larger between groups, and a card or section surface for content that belongs together.
 - **Make the important thing stand out (Von Restorff).** Reserve orange fills and outlines for the main action.
 - **End well (Peak-End Rule).** Confirmation, empty, and error states say what happens next and offer one next step.
@@ -598,7 +608,7 @@ The site follows Andy Crestodina and Orbit Media's approach to content and conve
 - **Promote every post.** Plan the email, social, and ally outreach (people quoted or mentioned) before you publish. Update and re-promote strong older posts rather than letting them decay. Set `updated` in the front matter when you do.
 
 ## The components page
-`/components/` (noindex) is the live reference. It opens with the color, type, and spacing tokens (contrast ratios copied from the comments in `main.css`; update both together), then shows each component as an editor tab with its file, one sentence on what it's for, its props, and a live demo. A sidebar explorer groups components into folders and marks the one being read.
+`/components/` (noindex) is the live reference. It opens with the color, type, and spacing tokens, read from `design/tokens.json` with contrast ratios worked out at build time, then shows each component as an editor tab with its file, one sentence on what it's for, its props, and a live demo. A sidebar explorer groups components into folders and marks the one being read.
 
 ## Component creation checklist
 When adding a new component:

@@ -15,6 +15,7 @@ import { parse as parseYaml } from 'yaml';
 import { TOPICS, assignCovers, coverSvg } from './cover-art.mjs';
 import { renderCoverPng } from './cover-render.mjs';
 import { attachCustomArt } from './cover-bespoke.mjs';
+import { brand } from './brand-tokens.mjs';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
@@ -22,15 +23,15 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 
 const colors = {
-  canvas: '#0a1526',
-  panel: '#152a49',
-  line: '#223a5e',
-  fg: '#e8ecf4',
-  dim: '#aab4c8',
-  muted: '#8b97b0',
-  orange: '#ff4d00',
-  orangeTint: '#ff7a3d',
-  bracket: '#33547e',
+  canvas: brand.navy950,
+  panel: brand.navy800,
+  line: brand.navy700,
+  fg: brand.fg,
+  dim: brand.fgDim,
+  muted: brand.fgMuted,
+  orange: brand.orange500,
+  orangeTint: brand.orange400,
+  bracket: brand.navy600,
 };
 
 // Tiny hyperscript helper for satori's React-element-shaped input.

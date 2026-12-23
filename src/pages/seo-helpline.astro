@@ -59,7 +59,6 @@ const faq = [
     <div class="jdb-container jdb-container--wide">
       <div class="jdb-grid jdb-grid--2 helpline-details">
         <div>
-          <span class="jdb-eyebrow">Good fits for a call</span>
           <h2>Bring a specific question</h2>
           <ul class="helpline-topics">
             <li>Traffic dropped and you don’t know why</li>
@@ -70,7 +69,6 @@ const faq = [
           </ul>
         </div>
         <div>
-          <span class="jdb-eyebrow">What to expect</span>
           <h2>How the session works</h2>
           <Steps label="How an SEO Helpline session works">
             <ol>
@@ -91,7 +89,6 @@ const faq = [
     <div class="jdb-container jdb-container--wide">
       <header class="helpline-booking__header">
         <div>
-          <span class="jdb-eyebrow">Book a session</span>
           <h2>Pick a time that works.</h2>
         </div>
         <p>Select an available slot below to book your session. If none are available, email <a href="mailto:josh@jdegbau.com">josh@jdegbau.com</a> and we can arrange a time.</p>
@@ -100,7 +97,7 @@ const faq = [
     </div>
   </section>
 
-  <FAQAccordion items={faq} title="Questions before you book" eyebrow="FAQ" />
+  <FAQAccordion items={faq} title="Questions before you book" />
 
 </BaseLayout>
 
@@ -116,19 +113,16 @@ const faq = [
 
   .helpline-hero__copy h1 {
     max-width: 15ch;
-    font-size: var(--jdb-fs-4xl);
+    font-size: var(--jdb-fs-page);
   }
 
   .helpline-hero__copy .jdb-hero__lede { max-width: 55ch; }
 
   .helpline-rate {
     position: relative;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border: 1px solid var(--jdb-line-strong);
-    border-top: 3px solid var(--jdb-orange-500);
-    border-radius: var(--jdb-r-md);
-    background: linear-gradient(145deg, rgba(21, 42, 73, .92), rgba(15, 31, 56, .82));
-    box-shadow: var(--jdb-sh-md);
+    padding: var(--jdb-s-6);
+    border-radius: var(--jdb-r-lg);
+    background: var(--jdb-surface-card);
   }
 
   .helpline-rate__label,
@@ -144,7 +138,9 @@ const faq = [
     margin: var(--jdb-s-3) 0 0;
     color: var(--jdb-fg);
     font-family: var(--jdb-font-sans);
-    font-size: 3.5rem;
+    font-size: var(--jdb-fs-page);
+    font-weight: var(--jdb-fw-black);
+    letter-spacing: var(--jdb-track-display);
     line-height: 1;
   }
 
@@ -175,9 +171,8 @@ const faq = [
   }
 
   .helpline-topics li::before {
-    color: var(--jdb-good);
-    content: '>';
-    font-family: var(--jdb-font-sans);
+    color: var(--jdb-fg-muted);
+    content: '–';
   }
 
   .helpline-booking { scroll-margin-top: calc(var(--jdb-header-h) + var(--jdb-s-4)); }
@@ -200,7 +195,6 @@ const faq = [
   }
 
   @media (max-width: 40rem) {
-    .helpline-hero__copy h1 { font-size: var(--jdb-fs-3xl); }
     .helpline-booking__header { align-items: start; flex-direction: column; }
   }
 </style>

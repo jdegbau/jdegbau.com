@@ -73,13 +73,11 @@ const Heading = headingLevel;
     background: var(--jdb-surface-card);
     border: 1px solid var(--jdb-line);
     border-radius: var(--jdb-r-lg);
-    transition: border-color var(--jdb-t-fast), transform var(--jdb-t), box-shadow var(--jdb-t);
+    transition: border-color var(--jdb-t-fast);
   }
 
   .jdb-case--link:hover {
-    border-color: color-mix(in srgb, var(--jdb-orange-500) 70%, transparent);
-    box-shadow: var(--jdb-sh-md);
-    transform: translateY(var(--jdb-lift));
+    border-color: var(--jdb-orange-500);
   }
 
   .jdb-case--link:has(.jdb-case__title a:focus-visible) {

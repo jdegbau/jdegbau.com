@@ -720,8 +720,8 @@ Pick the chart that answers one question, and let the title say the answer. Show
 </p>
 
 <ol>
-<li><strong>The Sweet Spot:</strong> High volume (Right) and ranking on Page 2 (Middle $y$-axis).</li>
-<li><strong>The Trophy Terms:</strong> High volume (Right) and ranking at Position 1-3 (Top $y$-axis).</li>
+<li><strong>The Sweet Spot:</strong> High volume (Right) and ranking on Page 2 (Middle y-axis).</li>
+<li><strong>The Trophy Terms:</strong> High volume (Right) and ranking at Position 1-3 (Top y-axis).</li>
 <li><strong>The Hidden Gems:</strong> Low volume but massive bubble size (High conversion rate).</li>
 </ol>
 
@@ -734,9 +734,9 @@ Pick the chart that answers one question, and let the title say the answer. Show
 
 <h3 class="title is-5">Other use cases</h3>
 <ul>
-<li><strong>Link Building:</strong> Page Authority ($x$), Relevancy ($y$), Outbound Links (Size)</li>
-<li><strong>Content ROI:</strong> Production Cost ($x$), Organic Traffic ($y$), Revenue (Size)</li>
-<li><strong>Technical SEO:</strong> Page Size ($x$), Load Time ($y$), Bounce Rate (Size)</li>
+<li><strong>Link Building:</strong> Page Authority (x), Relevancy (y), Outbound Links (Size)</li>
+<li><strong>Content ROI:</strong> Production Cost (x), Organic Traffic (y), Revenue (Size)</li>
+<li><strong>Technical SEO:</strong> Page Size (x), Load Time (y), Bounce Rate (Size)</li>
 </ul>
 </div>
 </div>
@@ -862,10 +862,10 @@ Pick the chart that answers one question, and let the title say the answer. Show
 
 <h3 class="title is-5">Other use cases</h3>
 <ul>
-<li><strong>Content Length vs. Rank:</strong> Word count ($x$) vs. Position ($y$)</li>
-<li><strong>Internal Links vs. Traffic:</strong> Link count ($x$) vs. Sessions ($y$)</li>
-<li><strong>Social Shares vs. Backlinks:</strong> Viral impact ($x$) vs. Authority ($y$)</li>
-<li><strong>Domain Age vs. Authority:</strong> Site age ($x$) vs. DR/DA ($y$)</li>
+<li><strong>Content Length vs. Rank:</strong> Word count (x) vs. Position (y)</li>
+<li><strong>Internal Links vs. Traffic:</strong> Link count (x) vs. Sessions (y)</li>
+<li><strong>Social Shares vs. Backlinks:</strong> Viral impact (x) vs. Authority (y)</li>
+<li><strong>Domain Age vs. Authority:</strong> Site age (x) vs. DR/DA (y)</li>
 </ul>
 </div>
 </div>
@@ -1296,7 +1296,7 @@ Pick the chart that answers one question, and let the title say the answer. Show
 <div style="display: flex; align-items: center; gap: 8px;">
 <span style="width:12px; height:12px; background:#ff4d00; border-radius:2px;"></span>
 <span class="is-size-7">Pos 1-3</span>
-<span style="width:12px; height:12px; background:#152A49; border-radius:2px;"></span>
+<span style="width:12px; height:12px; background:#31507d; border-radius:2px;"></span>
 <span class="is-size-7">Pos 4-10</span>
 <span style="width:12px; height:12px; background:#8a8a8a; border-radius:2px;"></span>
 <span class="is-size-7">Pos 11-20</span>

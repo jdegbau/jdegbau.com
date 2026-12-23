@@ -6,6 +6,8 @@
  *   full   full-width, optionally over `backgroundImage`
  *   split  text left, image (`imageSrc`) or the `media` slot right
  * Any variant with content in the `media` slot gets the two-column layout.
+ * Content in the `plot` slot (a ChartFrame with surface="bleed") is drawn
+ * across the full width of the hero, on its graph paper.
  */
 import Image from './Image.astro';
 
@@ -28,10 +30,11 @@ const {
 } = Astro.props;
 
 const hasMediaSlot = Astro.slots.has('media');
+const hasPlot = Astro.slots.has('plot');
 const hasMedia = hasMediaSlot || (variant === 'split' && imageSrc);
 ---
 
-<section class:list={['jdb-hero', `jdb-hero--${variant}`, { 'jdb-hero--has-media': hasMedia }, className]}>
+<section class:list={['jdb-hero', `jdb-hero--${variant}`, { 'jdb-hero--has-media': hasMedia, 'jdb-hero--plot': hasPlot }, className]}>
   {backgroundImage && (
     <div class="jdb-hero__background" aria-hidden="true">
       <div class="jdb-hero__background-image" style={`background-image: url('${backgroundImage}');`}></div>
@@ -55,4 +58,5 @@ const hasMedia = hasMediaSlot || (variant === 'split' && imageSrc);
       )}
     </div>
   </div>
+  {hasPlot && <div class="jdb-hero__plot"><slot name="plot" /></div>}
 </section>

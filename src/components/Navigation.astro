@@ -145,7 +145,6 @@ const external = (item: { external?: boolean }) =>
     backdrop-filter: blur(16px) saturate(150%);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     border-bottom-color: var(--jdb-line);
-    box-shadow: 0 10px 30px rgba(2, 6, 16, 0.25);
   }
 
   /* With the menu open the header and menu read as one surface. */
@@ -197,7 +196,7 @@ const external = (item: { external?: boolean }) =>
 
   .jdb-nav__link:hover {
     color: var(--jdb-fg);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--jdb-tint);
   }
 
   /* The current page: the logotype's orange cursor, laid flat under the label. */
@@ -254,7 +253,7 @@ const external = (item: { external?: boolean }) =>
   }
 
   .jdb-menu-btn:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--jdb-tint);
   }
 
   /* Two bars that cross into an X when the menu is open. */

@@ -6,8 +6,10 @@
  *
  * Variants:
  *   default  a navy panel, for the end of a post or inside a section
- *   closing  the page's last word: graph paper behind it (bookending the
- *            hero), Josh's photo, and a reply-time promise. Use once per page.
+ *   closing  the page's last word: a page-size headline on the hero's graph
+ *            paper, edge to edge, with Josh's photo and a reply-time
+ *            promise. The main button is the only orange on it. Use once per
+ *            page, in its own `jdb-section` > `jdb-container`.
  *
  * Newsletter: set `signup` instead of linking a button to #newsletter, and
  * the signup form (NewsletterSignup) appears right in the panel.
@@ -88,7 +90,7 @@ const closing = variant === 'closing';
   </div>
   {signup === 'primary' ? (
     <div class="jdb-cta-block__actions jdb-cta-block__actions--signup">
-      <NewsletterSignup buttonLabel={signupLabel} placement="cta" align={closing ? 'center' : 'start'} />
+      <NewsletterSignup buttonLabel={signupLabel} placement="cta" />
       {secondary && (
         <p class="jdb-cta-block__alt">
           <a href={secondary.href} data-jdb-track="cta-secondary">{secondary.label} <span aria-hidden="true">→</span></a>
@@ -109,7 +111,6 @@ const closing = variant === 'closing';
           emphasis="secondary"
           intro="Or get new guides by email"
           placement="cta"
-          align={closing ? 'center' : 'start'}
           class="jdb-cta-block__signup"
         />
       )}
@@ -152,7 +153,6 @@ const closing = variant === 'closing';
   .jdb-cta-block--closing .jdb-cta-block__actions--signup {
     width: 100%;
     max-width: 40rem;
-    margin-inline: auto;
   }
 
   :global(.jdb-cta-block__signup) {
@@ -165,80 +165,80 @@ const closing = variant === 'closing';
     font-size: var(--jdb-fs-sm);
   }
 
-  .jdb-cta-block--closing .jdb-cta-block__alt {
-    text-align: center;
-  }
-
-  /* Closing: graph paper and a soft orange glow, the hero's texture, so the
-     page ends the way it began. */
-  .jdb-cta-block--closing {
+  /* Closing: the section carries the hero's graph paper, upside down (it
+     fades in toward the footer), so the page ends the way it began. */
+  :global(.jdb-section:has(> .jdb-container > .jdb-cta-block--closing)) {
     position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--jdb-s-7);
-    margin: 0;
-    padding: var(--jdb-s-9) var(--jdb-s-5);
-    text-align: center;
-    background: var(--jdb-surface-band);
-    border-color: var(--jdb-line-strong);
-    border-radius: var(--jdb-r-xl);
   }
 
-  .jdb-cta-block--closing::before {
+  :global(.jdb-section:has(> .jdb-container > .jdb-cta-block--closing))::before {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
     pointer-events: none;
     background-image:
-      radial-gradient(ellipse 60% 70% at 50% 0%, rgba(255, 77, 0, .14), transparent 70%),
       linear-gradient(to right, var(--jdb-grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--jdb-grid-line) 1px, transparent 1px);
-    background-size: 100% 100%, var(--jdb-grid-size) var(--jdb-grid-size), var(--jdb-grid-size) var(--jdb-grid-size);
-    background-position: 0 0, center top, center top;
-    -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 20%, #000 40%, transparent 100%);
-            mask-image: radial-gradient(ellipse 90% 90% at 50% 20%, #000 40%, transparent 100%);
+    background-size: var(--jdb-grid-size) var(--jdb-grid-size);
+    background-position: -1px -1px;
+    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 100%);
+            mask-image: linear-gradient(to top, #000 35%, transparent 100%);
   }
 
-  .jdb-cta-block--closing .jdb-cta-block__copy {
-    display: flex;
+  .jdb-cta-block--closing {
+    position: relative;
     flex-direction: column;
-    align-items: center;
-    max-width: 40rem;
+    align-items: stretch;
+    gap: var(--jdb-s-7);
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
   }
 
   .jdb-cta-block--closing .jdb-cta-block__title {
-    max-width: 20ch;
-    font-size: var(--jdb-fs-3xl);
+    max-width: 18ch;
+    margin-bottom: var(--jdb-s-5);
+    font-size: var(--jdb-fs-page);
     font-weight: var(--jdb-fw-black);
     line-height: var(--jdb-lh-display);
     letter-spacing: var(--jdb-track-display);
-    margin-bottom: var(--jdb-s-4);
   }
 
   .jdb-cta-block--closing .jdb-cta-block__text {
-    max-width: 48ch;
+    max-width: 44ch;
     font-size: var(--jdb-fs-md);
+    line-height: 1.5;
   }
 
-  .jdb-cta-block--closing .jdb-cta-block__actions,
-  .jdb-cta-block--closing .jdb-cta-block__buttons {
-    justify-content: center;
+  .jdb-cta-block--closing :global(.jdb-cta__price) {
+    margin-top: var(--jdb-s-4);
+    font-size: var(--jdb-fs-base);
+  }
+
+  .jdb-cta-block--closing :global(.jdb-cta__price strong) {
+    color: var(--jdb-fg);
+  }
+
+  /* One primary button per view: the footer's signup button right below this
+     one steps back to an outline. */
+  :global(body:has(.jdb-section > .jdb-container > .jdb-cta-block--closing) .jdb-footer .jdb-btn--primary) {
+    color: var(--jdb-fg);
+    background: transparent;
+    border-color: var(--jdb-line-strong);
+  }
+
+  :global(body:has(.jdb-section > .jdb-container > .jdb-cta-block--closing) .jdb-footer .jdb-btn--primary:hover) {
+    border-color: var(--jdb-fg-muted);
+    background: var(--jdb-tint);
   }
 
   .jdb-cta-block__person {
     display: flex;
     align-items: center;
     gap: var(--jdb-s-3);
-    margin-bottom: var(--jdb-s-6);
-    padding: var(--jdb-s-2) var(--jdb-s-4) var(--jdb-s-2) var(--jdb-s-2);
-    text-align: left;
-    background: rgba(10, 21, 38, .6);
-    border: 1px solid var(--jdb-line-strong);
-    border-radius: var(--jdb-r-pill);
+    margin-bottom: var(--jdb-s-7);
   }
 
   :global(.jdb-cta-block__avatar) {
@@ -251,7 +251,7 @@ const closing = variant === 'closing';
     font-size: var(--jdb-fs-sm);
     font-weight: var(--jdb-fw-semibold);
     color: var(--jdb-fg);
-    line-height: 1.3;
+    line-height: var(--jdb-lh-snug);
   }
 
   .jdb-cta-block__note {
@@ -261,13 +261,28 @@ const closing = variant === 'closing';
     line-height: 1.4;
   }
 
+  /* Two buttons sit across from the headline; a signup form keeps its own row. */
+  @media (min-width: 62rem) {
+    .jdb-cta-block--closing:not(.jdb-cta-block--signup) {
+      flex-flow: row nowrap;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .jdb-cta-block--closing:not(.jdb-cta-block--signup) .jdb-cta-block__buttons {
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 17rem;
+    }
+  }
+
   @media (max-width: 36rem) {
     .jdb-cta-block {
       padding: var(--jdb-s-6);
     }
 
     .jdb-cta-block--closing {
-      padding: var(--jdb-s-8) var(--jdb-s-4);
+      padding: 0;
     }
 
     .jdb-cta-block__actions,

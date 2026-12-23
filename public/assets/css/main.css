@@ -57,50 +57,73 @@
    1. TOKENS
    -------------------------------------------------------------------------- */
 :root {
-  /* === Brand tokens — the two stated identity colors for jdegbau.com === */
-  --jdb-brand-orange: #ff4d00;
-  --jdb-brand-navy:   #152a49;
-  --container-width:  1180px;
+  /* Values. One source feeds the site, the covers, the video and cheat sheet
+     templates, and the brand book. */
+  /* tokens:start — generated from design/tokens.json by `npm run tokens`; edit there, not here */
+  /* Color */
+  --jdb-navy-950: #0a1526;  /* Page canvas. The ground everything sits on. */
+  --jdb-navy-900: #0f1f38;  /* Header, footer, alternate sections, generated covers. */
+  --jdb-navy-800: #152a49;  /* Brand navy. Cards and panels: things that are clickable or need their own region. */
+  --jdb-navy-700: #223a5e;  /* Raised fill: chips, the selected quiz option. */
+  --jdb-navy-600: #33547e;  /* The logotype's brackets, axis lines and quiet chart marks. Decoration only; never text. */
+  --jdb-orange-500: #ff4d00;  /* Brand orange. Fills only: the primary button, the cursor block, the active-nav bar, the story series in a chart. 4.33:1 on navy-800, so never small text on cards. 5.50:1 on navy-950, 4.96:1 on navy-900, 4.33:1 on navy-800 */
+  --jdb-orange-400: #ff7a3d;  /* Orange as text: every link, on cards and canvas. 7.06:1 on navy-950, 6.36:1 on navy-900, 5.55:1 on navy-800 */
+  --jdb-orange-600: #c73d00;  /* Orange on white: print and light code fences. */
+  --jdb-orange-hover: #ff6a26;  /* Primary button hover fill. */
+  --jdb-on-orange: #0a1526;  /* Text and icons on orange-500. White on orange is 3.33:1 and fails. 5.50:1 on orange-500, 6.39:1 on orange-hover */
+  --jdb-fg: #e8ecf4;  /* Headlines, strong text, input values. 15.45:1 on navy-950, 13.93:1 on navy-900, 12.15:1 on navy-800 */
+  --jdb-fg-dim: #aab4c8;  /* Body copy and ledes. 8.77:1 on navy-950, 7.91:1 on navy-900, 6.90:1 on navy-800 */
+  --jdb-fg-muted: #8b97b0;  /* Meta, dates, labels, placeholders. The dimmest readable tone. 6.23:1 on navy-950, 5.62:1 on navy-900, 4.90:1 on navy-800 */
+  --jdb-line: rgba(255, 255, 255, .08);  /* Hairlines between sections and list rows. */
+  --jdb-line-strong: rgba(255, 255, 255, .16);  /* Input borders, outline buttons, the rule above a list. */
+  --jdb-good: #4fd68a;  /* Success, growth, 'Ideal' ratings, tip callouts. Always paired with a word or icon. 9.86:1 on navy-950, 7.76:1 on navy-800 */
+  --jdb-warn: #f2b84b;  /* Needs improvement, 'Capable' ratings, watch-out callouts. Always paired with a word or icon. 10.22:1 on navy-950, 8.04:1 on navy-800 */
+  --jdb-bad: #ff6b6b;  /* Errors, decline, 'Poor' ratings, invalid fields. Always paired with a word or icon. 6.59:1 on navy-950, 5.19:1 on navy-800 */
 
-  /* === Derived scale ===================================================
-     Everything below is derived from the two brand tokens for a dark
-     "editor canvas" theme. Each shade exists for a contrast reason
-     verified against WCAG 2.1 (ratios computed, not eyeballed):
-       --jdb-navy-950    canvas bg, ~L 8%           — page background
-       --jdb-navy-900    elevated bg                — header / footer / drawer
-       --jdb-navy-800  = brand navy, verbatim       — card / panel surface
-       --jdb-navy-700    raised surface             — secondary button fill
-       --jdb-orange-400  tint of brand orange       — links ON card surfaces.
-                          Brand orange itself is 4.33:1 on navy-800 — under
-                          the 4.5 body-text floor. This tint clears 5.55:1
-                          there and 7.06:1 on canvas.
-       --jdb-orange-600  shade of brand orange      — orange-on-white use
-                          (print styles, light code fences) · 5.13:1
-     ==================================================================== */
-  --jdb-navy-950: #0a1526;
-  --jdb-navy-900: #0f1f38;
-  --jdb-navy-800: var(--jdb-brand-navy);   /* #152a49 */
-  --jdb-navy-700: #223a5e;
-  --jdb-navy-600: #33547e;
+  /* Type sizes (the largest each one reaches) */
+  --jdb-fs-xs: .8125rem;  /* 13px. Meta, dates, captions, badges. */
+  --jdb-fs-sm: .9375rem;  /* 15px. Buttons, nav, form labels, small UI. */
+  --jdb-fs-base: 1.0625rem;  /* 17px. Running text on pages. Keep lines near 68 characters. */
+  --jdb-fs-read: 1.125rem;  /* 18px. Running text in posts. */
+  --jdb-fs-md: 1.25rem;  /* 20px. The paragraph under a title. */
+  --jdb-fs-lg: 1.5rem;  /* 24px. h4, card and list titles. */
+  --jdb-fs-xl: clamp(1.5rem, 1.3rem + .85vw, 1.875rem);  /* 30px. h3, and titles in a service list. */
+  --jdb-fs-2xl: clamp(1.875rem, 1.45rem + 1.75vw, 2.625rem);  /* 42px. h2 inside a post or a narrow column. */
+  --jdb-fs-section: clamp(2.125rem, 1.5rem + 2.5vw, 3.5rem);  /* 56px. h2 that opens a full-width page section. */
+  --jdb-fs-3xl: clamp(2.375rem, 1.6rem + 3.2vw, 3.625rem);  /* 58px. Post titles, which run long. */
+  --jdb-fs-page: clamp(2.5rem, 1.5rem + 3.9vw, 4.5rem);  /* 72px. h1 on a page, and the closing section's headline. */
+  --jdb-fs-4xl: clamp(2.875rem, 1.1rem + 6.4vw, 6rem);  /* 96px. Home hero only. */
 
-  --jdb-orange-500: var(--jdb-brand-orange); /* #ff4d00 — buttons, graphics, large UI */
-  --jdb-orange-400: #ff7a3d;   /* link tint for card surfaces — see note above */
-  --jdb-orange-600: #c73d00;   /* shade for orange-on-light contexts */
-  --jdb-orange-a10: rgba(255, 77, 0, .1);
-  --jdb-orange-a20: rgba(255, 77, 0, .2);
+  /* Space (4px base) */
+  --jdb-s-1: .25rem;  /* 4px. Icon-to-label gaps. */
+  --jdb-s-2: .5rem;  /* 8px. Inside a control; between tags. */
+  --jdb-s-3: .75rem;  /* 12px. Label to field; between buttons. */
+  --jdb-s-4: 1rem;  /* 16px. Paragraph spacing; inside small groups. */
+  --jdb-s-5: 1.5rem;  /* 24px. Card padding; between cards. */
+  --jdb-s-6: 2rem;  /* 32px. Between a heading block and its content. */
+  --jdb-s-7: 2.5rem;  /* 40px. Between groups inside a section. */
+  --jdb-s-8: 3rem;  /* 48px. Compact section padding. */
+  --jdb-s-9: 4rem;  /* 64px. Section padding on phones. */
+  --jdb-s-10: 5rem;  /* 80px. Between a section's head and a big grid. */
+  --jdb-s-11: 6.5rem;  /* 104px. Section padding on desktop. */
 
-  /* Primary buttons pair orange-500 with NAVY text, not white. White on
-     orange-500 only reaches 3.33:1 (fails AA). Navy-950 on orange-500
-     reaches 5.50:1. This is a verified decision, not a stylistic default —
-     see button spec in section 4. */
-  --jdb-on-orange: var(--jdb-navy-950);
+  /* Radius */
+  --jdb-r-sm: 2px;  /* Inline code, keyboard keys, the cursor block. */
+  --jdb-r-md: 4px;  /* Buttons, inputs, tags, nav pills. */
+  --jdb-r-lg: 8px;  /* Cards, covers, panels, callouts, code blocks. */
+  --jdb-r-xl: 12px;  /* Large media frames only. */
+  --jdb-r-pill: 999px;  /* Status dots and avatars. */
+/* tokens:end */
 
-  /* === Neutrals / text ================================================= */
-  --jdb-fg:       #e8ecf4;  /* primary text   · 12.15:1 on navy-800, 15.45:1 on canvas */
-  --jdb-fg-dim:   #aab4c8;  /* secondary text · 6.90:1 on navy-800 */
-  --jdb-fg-muted: #8b97b0;  /* meta / timestamp / comment text · 4.90:1 on navy-800, 6.23:1 on canvas — safe at small sizes, unlike a naive gray-500 */
-  --jdb-line:        rgba(255, 255, 255, .08);
-  --jdb-line-strong: rgba(255, 255, 255, .16);
+  /* === Derived color ====================================================
+     Tints are mixed from the tokens, so changing a token changes them all. */
+  --jdb-brand-orange: var(--jdb-orange-500);
+  --jdb-brand-navy:   var(--jdb-navy-800);
+  --jdb-orange-a10: color-mix(in srgb, var(--jdb-orange-500) 10%, transparent);
+  --jdb-orange-a20: color-mix(in srgb, var(--jdb-orange-500) 20%, transparent);
+  --jdb-tint:        rgba(255, 255, 255, .04);  /* faint fill on any navy: hover, chips */
+  --jdb-white:       #fff;                      /* hover text only */
+
   /* Surfaces, lowest to highest. Each step up is one navy shade lighter,
      so depth comes from value, not shadows:
        page     the canvas everything sits on
@@ -118,23 +141,14 @@
   --jdb-surface:        var(--jdb-surface-card);
   --jdb-surface-raised: var(--jdb-surface-overlay);
 
-  /* === Syntax-inspired semantic palette =================================
-     Pulled from editor syntax highlighting so status/data colors feel
-     native to the theme instead of bolted on. Text-safe on canvas AND
-     card surfaces (7.76–10.22:1 — comfortably past AAA). */
-  --jdb-good: #4fd68a;  /* strings / success · "passing", growth, good CWV */
-  --jdb-warn: #f2b84b;  /* warnings · "needs improvement" */
-  --jdb-bad:  #ff6b6b;  /* errors / decline · "poor", losses, 404s */
-
   /* === Semantic aliases — components reference these, never raw values = */
   --jdb-c-text:          var(--jdb-fg);
   --jdb-c-heading:       var(--jdb-fg);
-  --jdb-c-link:          var(--jdb-orange-500); /* body copy on canvas */
-  --jdb-c-link-oncard:   var(--jdb-orange-400); /* body copy inside navy-800 cards */
-  --jdb-c-link-hover:    #ffffff;
+  --jdb-c-link:          var(--jdb-orange-400); /* orange as text, on any surface */
+  --jdb-c-link-hover:    var(--jdb-white);
   --jdb-c-cta-bg:        var(--jdb-orange-500);
   --jdb-c-cta-text:      var(--jdb-on-orange);
-  --jdb-c-cta-hover:     #ff6a26;
+  --jdb-c-cta-hover:     var(--jdb-orange-hover);
 
   /* === Type ============================================================= */
   --jdb-font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -148,21 +162,6 @@
      code samples, keyboard keys. Keeping mono rare is what lets the
      logotype read as a signature instead of a theme. */
 
-  /* Scale: a modular step of ~1.25 from a 17px base, with a large jump to
-     display sizes so headlines carry the page. */
-  --jdb-fs-xs:   0.8125rem;  /* 13px — meta, timestamps, badges */
-  --jdb-fs-sm:   0.9375rem;  /* 15px — nav, labels, small UI */
-  --jdb-fs-base: 1.0625rem;  /* 17px — body copy */
-  --jdb-fs-md:   1.25rem;    /* 20px — lead paragraph */
-  --jdb-fs-lg:   1.5rem;     /* 24px — card title / h4 */
-  /* Heading sizes are fluid: they scale with the viewport between a phone
-     size and a desktop size, so headlines stay dominant on wide screens
-     without crowding a 390px phone. */
-  --jdb-fs-xl:   clamp(1.5rem, 1.3rem + .85vw, 1.875rem);   /* 24–30px — h3 */
-  --jdb-fs-2xl:  clamp(1.875rem, 1.45rem + 1.75vw, 2.625rem); /* 30–42px — h2 */
-  --jdb-fs-3xl:  clamp(2.375rem, 1.6rem + 3.2vw, 3.625rem);   /* 38–58px — h1 */
-  --jdb-fs-4xl:  clamp(3rem, 1.9rem + 4.6vw, 5rem);         /* 48–80px — home hero */
-
   --jdb-lh-display: 1.02;
   --jdb-lh-tight: 1.1;
   --jdb-lh-snug:  1.3;
@@ -175,30 +174,15 @@
   --jdb-fw-normal: 400;  --jdb-fw-medium: 500;  --jdb-fw-semibold: 600;
   --jdb-fw-bold: 700;    --jdb-fw-black: 800;
 
-  /* === Space (4px base) ================================================= */
-  --jdb-s-1: .25rem;  --jdb-s-2: .5rem;   --jdb-s-3: .75rem;
-  --jdb-s-4: 1rem;    --jdb-s-5: 1.5rem;  --jdb-s-6: 2rem;
-  --jdb-s-7: 2.5rem;  --jdb-s-8: 3rem;    --jdb-s-9: 4rem;
-  --jdb-s-10: 5rem;   --jdb-s-11: 6.5rem;
-
-  /* === Shape & depth =====================================================
-     Radii sit one size class tighter than a typical SaaS-card kit
-     (4/8/14/20) on purpose — panels should read as editor chrome, not
-     rounded marketing tiles. */
-  --jdb-r-sm: 2px; --jdb-r-md: 4px; --jdb-r-lg: 8px; --jdb-r-xl: 12px; --jdb-r-pill: 999px;
-
-  /* Dark surfaces get depth from borders + black shadow, not the
-     navy-tinted shadows a light theme would use — there's no light to
-     tint here. */
-  --jdb-sh-sm: 0 1px 2px rgba(0,0,0,.35);
-  --jdb-sh-md: 0 6px 20px rgba(0,0,0,.4);
-  --jdb-sh-lg: 0 16px 40px rgba(0,0,0,.5);
+  /* One shadow, for things that float over the page (the search panel, the
+     mobile menu). Cards and panels sit on the page: lines, not shadows. */
+  --jdb-sh-float: 0 16px 40px rgba(0,0,0,.5);
   --jdb-glow:  0 0 0 3px var(--jdb-orange-a20);
 
   /* === Layout ============================================================ */
-  --jdb-maxw:        var(--container-width); /* 1180px */
+  --jdb-maxw:        77.5rem; /* 1240px */
   --jdb-maxw-narrow: 44rem;   /* ~700px · article prose, ~75ch at base size */
-  --jdb-maxw-wide:   var(--container-width);
+  --jdb-maxw-wide:   var(--jdb-maxw);
   --jdb-gutter:      1.25rem;
   --jdb-header-h:    64px;
   --jdb-postmeta-h:  48px;
@@ -221,11 +205,8 @@
        own (icon buttons, chips, standalone links). 44px matches the
        platform touch guidelines; smaller targets measurably slow people
        down and cause mis-taps.
-     --jdb-lift: the one hover "raise" distance. Only elements that are
-       actually clickable lift on hover, so lift reads as "you can click
-       this" everywhere on the site, never as decoration. */
+     Hover: a clickable card's frame turns orange. Nothing lifts. */
   --jdb-target: 44px;
-  --jdb-lift:   -2px;
 
   /* The photo treatment ("graded"): slightly cooler and calmer, with a navy
      shade at the bottom, so photos sit in the dark page. Used by
@@ -233,10 +214,10 @@
   --jdb-photo-filter: saturate(.72) contrast(1.06) brightness(.96);
   --jdb-photo-shade:
     linear-gradient(to top, rgba(10, 21, 38, .6), rgba(10, 21, 38, 0) 45%),
-    linear-gradient(135deg, rgba(21, 42, 73, .35), rgba(255, 77, 0, .08));
+    linear-gradient(135deg, rgba(21, 42, 73, .35), color-mix(in srgb, var(--jdb-orange-500) 8%, transparent));
 
   /* Graph paper and orange wash behind heroes (section 9). */
-  --jdb-hero-wash: rgba(255, 77, 0, .08);
+  --jdb-hero-wash: color-mix(in srgb, var(--jdb-orange-500) 8%, transparent);
   --jdb-grid-line: rgba(255, 255, 255, .045);
   --jdb-grid-size: 48px;
 }
@@ -286,7 +267,7 @@ h1, h2, h3, h4, h5 {
   text-wrap: balance;
   scroll-margin-top: calc(var(--jdb-header-h) + var(--jdb-postmeta-h) + .25rem);
 }
-h1 { font-size: var(--jdb-fs-3xl); font-weight: var(--jdb-fw-black); line-height: var(--jdb-lh-display); letter-spacing: var(--jdb-track-display); }
+h1 { font-size: var(--jdb-fs-page); font-weight: var(--jdb-fw-black); line-height: var(--jdb-lh-display); letter-spacing: var(--jdb-track-display); }
 h2 { letter-spacing: -0.025em; }
 h2 { font-size: var(--jdb-fs-2xl); }
 h3 { font-size: var(--jdb-fs-xl); }
@@ -297,7 +278,7 @@ p:last-child { margin-bottom: 0; }
 /* Avoid one-word last lines in running text. */
 p, li, dd, figcaption, blockquote { text-wrap: pretty; }
 
-::selection { background: rgba(255, 77, 0, .35); color: #fff; }
+::selection { background: color-mix(in srgb, var(--jdb-orange-500) 35%, transparent); color: var(--jdb-white); }
 
 /* Numbers that sit in columns or get compared line up. */
 table, .jdb-tnum { font-variant-numeric: tabular-nums; }
@@ -309,13 +290,6 @@ a:hover { color: var(--jdb-c-link-hover); }
    so readers can see which references they've already opened. */
 .jdb-prose a:visited { color: color-mix(in srgb, var(--jdb-c-link) 72%, var(--jdb-fg-dim)); }
 .jdb-prose a:visited:hover { color: var(--jdb-c-link-hover); }
-
-/* Card-surface components re-scope the link token to the card-safe tint
-   (see --jdb-c-link-oncard note in tokens) — any plain <a> nested inside
-   one of these automatically gets the accessible shade, no per-link fix. */
-.jdb-service, .jdb-quote, .jdb-post, .jdb-chartcard, .jdb-toc, .jdb-quiz {
-  --jdb-c-link: var(--jdb-c-link-oncard);
-}
 
 img, svg, video { max-width: 100%; height: auto; display: block; }
 strong, b { font-weight: var(--jdb-fw-semibold); color: var(--jdb-fg); }
@@ -330,7 +304,7 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
 
 /* Inline code, distinct from block code (section 17) */
 :not(pre) > code {
-  background: rgba(255,255,255,.06);
+  background: var(--jdb-tint);
   border: 1px solid var(--jdb-line);
   color: var(--jdb-orange-400);
   padding: .1em .4em;
@@ -354,10 +328,11 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
 .jdb-section--tight { padding-block: var(--jdb-s-7); }
 .jdb-section--raised { background: var(--jdb-navy-900); }
 
-.jdb-section__head { max-width: 62ch; margin-bottom: var(--jdb-s-7); }
+.jdb-section__head { max-width: 50rem; margin-bottom: var(--jdb-s-7); }
 .jdb-section__head--center { margin-inline: auto; text-align: center; }
 .jdb-section__title { margin-bottom: var(--jdb-s-3); }
-.jdb-section__sub { font-family: var(--jdb-font-body); font-size: var(--jdb-fs-md); color: var(--jdb-fg-muted); margin: 0; }
+.jdb-section__sub { max-width: 56ch; font-size: var(--jdb-fs-md); line-height: 1.5; color: var(--jdb-fg-muted); margin: 0; }
+.jdb-section__head--center .jdb-section__sub { margin-inline: auto; }
 
 /* Eyebrow: a quiet sentence-case kicker. It names the section's topic in
    plain words; it carries no decoration. Use it only where the heading
@@ -393,7 +368,7 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   position: relative;
   margin: var(--jdb-s-7) 0;
   padding: var(--jdb-s-4) var(--jdb-s-5);
-  background: rgba(255,255,255,.02);
+  background: var(--jdb-tint);
   border: 1px solid var(--jdb-line);
   border-left: 3px solid var(--jdb-orange-500);
   border-radius: var(--jdb-r-md);
@@ -411,17 +386,13 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
 .jdb-prose blockquote strong { color: var(--jdb-fg); }
 .jdb-prose blockquote a { color: var(--jdb-orange-400); }
 
-/* Cards share one recipe: card surface, hairline border, large radius.
-   Hover feedback is reserved for cards that are links (see .jdb-post);
-   static cards (author, quote, quiz) stay put, so a lifting card always
-   means "this whole thing is clickable". */
-.jdb-post,
+/* Panels share one recipe: card surface, hairline border, large radius.
+   Post cards have no panel: the cover is the only framed thing. */
 .jdb-quote,
 .jdb-quiz {
   background: var(--jdb-surface-card);
   border: 1px solid var(--jdb-line);
   border-radius: var(--jdb-r-lg);
-  transition: border-color var(--jdb-t-fast), box-shadow var(--jdb-t), transform var(--jdb-t);
 }
 
 .jdb-sr-only {
@@ -495,15 +466,15 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
 .jdb-btn--primary:hover { background: var(--jdb-c-cta-hover); }
 
 /* Secondary — navy-700 fill, white text (11.44:1). Structural, not urgent. */
-.jdb-btn--secondary { background: var(--jdb-navy-700); color: #fff; }
+.jdb-btn--secondary { background: var(--jdb-navy-700); color: var(--jdb-white); }
 .jdb-btn--secondary:hover { background: var(--jdb-navy-600); }
 
 /* Outline — quiet internal navigation */
 .jdb-btn--outline { background: transparent; color: var(--jdb-fg); border-color: var(--jdb-line-strong); }
-.jdb-btn--outline:hover { border-color: var(--jdb-fg-muted); color: #fff; background: rgba(255,255,255,.04); }
+.jdb-btn--outline:hover { border-color: var(--jdb-fg-muted); color: var(--jdb-white); background: var(--jdb-tint); }
 
 .jdb-btn--ghost { background: transparent; color: var(--jdb-orange-400); border-color: transparent; padding-inline: var(--jdb-s-2); min-height: var(--jdb-target); }
-.jdb-btn--ghost:hover { color: #fff; text-decoration: underline; }
+.jdb-btn--ghost:hover { color: var(--jdb-white); text-decoration: underline; }
 
 .jdb-btn--lg { font-size: var(--jdb-fs-base); padding: 1.1rem 2rem; min-height: 56px; }
 .jdb-btn--sm { font-size: var(--jdb-fs-xs); padding: 0.55rem 0.9rem; min-height: var(--jdb-target); }
@@ -554,7 +525,7 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   transition: border-color var(--jdb-t-fast), color var(--jdb-t-fast), background var(--jdb-t-fast);
 }
 .jdb-search-trigger .jdb-icon { width: 1.3rem; height: 1.3rem; }
-.jdb-search-trigger:hover { color: var(--jdb-fg); background: rgba(255,255,255,.05); }
+.jdb-search-trigger:hover { color: var(--jdb-fg); background: var(--jdb-tint); }
 .jdb-search-trigger__label, .jdb-search-trigger kbd { display: none; }
 
 /* Wide screens: the trigger looks like a search field, the way an editor's
@@ -564,9 +535,9 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
     justify-content: flex-start; gap: var(--jdb-s-2);
     min-height: var(--jdb-target); padding: 0 .55rem 0 .8rem;
     color: var(--jdb-fg-muted);
-    background: rgba(255,255,255,.04); border-color: var(--jdb-line);
+    background: var(--jdb-tint); border-color: var(--jdb-line);
   }
-  .jdb-search-trigger:hover { color: var(--jdb-fg-dim); background: rgba(255,255,255,.06); border-color: var(--jdb-line-strong); }
+  .jdb-search-trigger:hover { color: var(--jdb-fg-dim); background: var(--jdb-tint); border-color: var(--jdb-line-strong); }
   .jdb-search-trigger .jdb-icon { width: 1rem; height: 1rem; }
   .jdb-search-trigger[aria-expanded="true"] { color: var(--jdb-fg); border-color: var(--jdb-orange-500); }
   .jdb-search-trigger__label { display: inline; margin-right: var(--jdb-s-4); }
@@ -590,7 +561,7 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   z-index: 90; display: none; overflow: hidden;
   background: var(--jdb-surface-band);
   border: 1px solid var(--jdb-line-strong); border-radius: var(--jdb-r-lg);
-  box-shadow: var(--jdb-sh-lg);
+  box-shadow: var(--jdb-sh-float);
 }
 .jdb-searchpanel.is-open { display: block; }
 .jdb-searchpanel .jdb-container { padding-inline: 0; }
@@ -618,7 +589,7 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
 }
 .jdb-searchpanel__result a:hover,
 .jdb-searchpanel__result a:focus-visible {
-  background: rgba(255,255,255,.03); color: var(--jdb-fg);
+  background: var(--jdb-tint); color: var(--jdb-fg);
 }
 .jdb-searchpanel__result a:focus-visible { box-shadow: inset 2px 0 0 var(--jdb-orange-500); outline: none; }
 .jdb-searchpanel__result strong {
@@ -666,12 +637,11 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   width: var(--jdb-target); height: var(--jdb-target); display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--jdb-line-strong); border-radius: var(--jdb-r-md); color: var(--jdb-fg-dim); text-decoration: none;
 }
-.jdb-footer__social a:hover { color: #fff; border-color: var(--jdb-orange-500); }
+.jdb-footer__social a:hover { color: var(--jdb-white); border-color: var(--jdb-orange-500); }
 
 /* The status bar: a literal nod to an editor's bottom chrome (branch name,
    cursor position, encoding). Doubles as the legal / copyright line. */
 .jdb-statusbar {
-  --jdb-c-link: var(--jdb-c-link-oncard); /* brand orange fails contrast on navy-800 */
   background: var(--jdb-navy-800); border-top: 1px solid var(--jdb-line);
   font-family: var(--jdb-font-sans); font-size: var(--jdb-fs-xs); color: var(--jdb-fg-muted);
 }
@@ -744,8 +714,7 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   font-family: var(--jdb-font-sans); color: var(--jdb-fg-muted); font-size: var(--jdb-fs-md);
   margin-bottom: var(--jdb-s-4);
 }
-.jdb-hero--home h1 { font-size: var(--jdb-fs-4xl); max-width: 14ch; margin-bottom: var(--jdb-s-6); }
-.jdb-hero--home.jdb-hero--has-media h1 { font-size: clamp(2.75rem, 1.6rem + 3.2vw, 4.125rem); max-width: 16ch; }
+.jdb-hero--home h1 { font-size: var(--jdb-fs-4xl); line-height: .98; margin-bottom: var(--jdb-s-6); }
 .jdb-hero--home h1 .jdb-cursor {
   display: inline-block; width: .5ch; height: .85em; background: var(--jdb-orange-500);
   margin-left: .1em; animation: jdb-blink 1.05s steps(1) infinite; vertical-align: -0.1em;
@@ -772,7 +741,7 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   padding-bottom: clamp(var(--jdb-s-5), 2vw, var(--jdb-s-7));
 }
 .jdb-hero--full .jdb-hero__content h1 {
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-size: var(--jdb-fs-page);
   max-width: 24ch;
   line-height: 1;
   margin-bottom: var(--jdb-s-4);
@@ -793,9 +762,8 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   }
 }
-/* Home and about put more weight on the text column. */
+/* About puts more weight on the text column. */
 @container jdb-hero (min-width: 62rem) {
-  .jdb-hero--home.jdb-hero--has-media .jdb-hero__layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--jdb-s-9); }
   .jdb-hero--intro.jdb-hero--has-media .jdb-hero__layout { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--jdb-s-9); }
 }
 .jdb-hero--has-media .jdb-hero__content {
@@ -812,26 +780,30 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   border: 1px solid var(--jdb-line-strong);
   border-radius: var(--jdb-r-xl);
   overflow: hidden;
-  box-shadow: var(--jdb-sh-md);
   background: linear-gradient(135deg, rgba(17,30,52,0.9), rgba(20,31,52,0.7));
 }
 .jdb-hero__image {
   display: block; width: 100%; height: 100%; object-fit: cover;
 }
 
-.jdb-hero--intro { padding-block: var(--jdb-s-8); text-align: left; border-bottom: 1px solid var(--jdb-line); }
-.jdb-hero--intro h1 { font-size: var(--jdb-fs-3xl); }
+.jdb-hero--intro { padding-block: var(--jdb-s-9); text-align: left; border-bottom: 1px solid var(--jdb-line); }
+.jdb-hero--intro h1 { font-size: var(--jdb-fs-page); }
 .jdb-hero--intro .jdb-hero__lede { color: var(--jdb-fg-muted); max-width: 60ch; font-size: var(--jdb-fs-md); }
 
-/* --------------------------------------------------------------------------
-   11. SERVICE / SKILL CARD GRID  ("What I Do" — 4 cards)
-   -------------------------------------------------------------------------- */
-.jdb-service {
-  padding-top: var(--jdb-s-5); height: 100%;
-  border-top: 1px solid var(--jdb-line-strong);
+/* Plot: the hero is a chart. The graph paper stops fading, and the chart in
+   the `plot` slot is drawn on it, from margin to margin, rising beside the
+   text. On wide screens the chart slides up behind the text column, whose
+   left half stays clear because the line is flat until the event. */
+.jdb-hero--plot { padding-bottom: 0; border-bottom: 1px solid var(--jdb-line); }
+.jdb-hero--plot::before { -webkit-mask-image: none; mask-image: none; }
+.jdb-hero--plot .jdb-hero__content { max-width: none; }
+.jdb-hero--plot .jdb-container { position: relative; z-index: 2; }
+.jdb-hero__plot { position: relative; z-index: 1; margin-top: var(--jdb-s-6); }
+@media (min-width: 62rem) { .jdb-hero--plot { padding-top: var(--jdb-s-9); padding-bottom: 0; } }
+@container jdb-hero (min-width: 72rem) {
+  .jdb-hero--plot .jdb-hero__lede { max-width: 28rem; }
+  .jdb-hero__plot { margin-top: -20rem; }
 }
-.jdb-service h3 { font-size: var(--jdb-fs-lg); margin-bottom: var(--jdb-s-3); }
-.jdb-service p { margin: 0; font-size: var(--jdb-fs-base); }
 
 /* --------------------------------------------------------------------------
    12. EXPERIENCE TIMELINE  ("Professional Experience")
@@ -843,17 +815,17 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
   content: ""; position: absolute; left: -7px; top: .3em; width: 12px; height: 12px;
   border-radius: 50%; background: var(--jdb-navy-950); border: 2px solid var(--jdb-line-strong);
 }
-.jdb-timeline__item--current::before { border-color: var(--jdb-orange-500); background: var(--jdb-orange-500); box-shadow: var(--jdb-glow); }
-.jdb-timeline__role { font-size: var(--jdb-fs-lg); margin-bottom: .2rem; }
+.jdb-timeline__item--current::before { border-color: var(--jdb-orange-500); background: var(--jdb-orange-500); }
+.jdb-timeline__role { font-size: var(--jdb-fs-lg); font-weight: var(--jdb-fw-bold); color: var(--jdb-fg); margin-bottom: var(--jdb-s-1); }
 .jdb-timeline__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; font-family: var(--jdb-font-sans); font-size: var(--jdb-fs-sm); color: var(--jdb-fg-muted); margin-bottom: var(--jdb-s-3); }
 .jdb-timeline__meta strong { color: var(--jdb-fg-dim); font-weight: var(--jdb-fw-medium); }
 .jdb-badge {
   display: inline-flex; align-items: center; gap: .35em; font-family: var(--jdb-font-sans);
   font-size: var(--jdb-fs-xs); padding: .2em .6em; border-radius: var(--jdb-r-pill);
-  background: rgba(79, 214, 138, .12); color: var(--jdb-good); border: 1px solid rgba(79, 214, 138, .3);
+  background: color-mix(in srgb, var(--jdb-good) 12%, transparent); color: var(--jdb-good); border: 1px solid color-mix(in srgb, var(--jdb-good) 30%, transparent);
 }
 .jdb-badge__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.jdb-badge--muted { background: rgba(255,255,255,.04); color: var(--jdb-fg-muted); border-color: var(--jdb-line-strong); }
+.jdb-badge--muted { background: var(--jdb-tint); color: var(--jdb-fg-muted); border-color: var(--jdb-line-strong); }
 .jdb-timeline__item p { margin: 0; font-size: var(--jdb-fs-sm); max-width: 60ch; }
 
 /* --------------------------------------------------------------------------
@@ -867,7 +839,13 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
 /* --------------------------------------------------------------------------
    15. BLOG POST CARD + GRID
    -------------------------------------------------------------------------- */
-.jdb-postgrid { display: grid; gap: var(--jdb-s-6); grid-auto-rows: 1fr; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); align-items: stretch; }
+.jdb-postgrid { display: grid; gap: var(--jdb-s-8) var(--jdb-s-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); align-items: stretch; }
+/* Lead: a front page. The first post runs large, the rest stack beside it
+   (give those `variant="compact"`). */
+@media (min-width: 62rem) {
+  .jdb-postgrid--lead { grid-template: auto auto 1fr / minmax(0, 7fr) minmax(0, 5fr); gap: var(--jdb-s-6) var(--jdb-s-8); }
+  .jdb-postgrid--lead > :first-child { grid-row: 1 / span 3; }
+}
 /* The card itself (.jdb-post) is styled in src/components/BlogCard.astro. */
 
 /* --------------------------------------------------------------------------
@@ -875,11 +853,11 @@ hr { border: 0; border-top: 1px solid var(--jdb-line); margin: var(--jdb-s-7) 0;
    -------------------------------------------------------------------------- */
 .jdb-tag {
   display: inline-flex; align-items: center; font-family: var(--jdb-font-sans); font-size: var(--jdb-fs-xs);
-  color: var(--jdb-orange-400); background: var(--jdb-orange-a10); border: 1px solid rgba(255,77,0,.25);
+  color: var(--jdb-orange-400); background: var(--jdb-orange-a10); border: 1px solid color-mix(in srgb, var(--jdb-orange-500) 25%, transparent);
   padding: .2em .65em; border-radius: var(--jdb-r-pill); text-decoration: none;
 }
-a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
-.jdb-tag--muted { color: var(--jdb-fg-muted); background: rgba(255,255,255,.04); border-color: var(--jdb-line-strong); }
+a.jdb-tag:hover { background: var(--jdb-orange-a20); color: var(--jdb-white); }
+.jdb-tag--muted { color: var(--jdb-fg-muted); background: var(--jdb-tint); border-color: var(--jdb-line-strong); }
 
 /* --------------------------------------------------------------------------
    17. AUTHOR BIO CARD
@@ -893,14 +871,14 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
 /* --------------------------------------------------------------------------
    21. CODE BLOCK  (terminal-window chrome, language label, copy button)
    -------------------------------------------------------------------------- */
-.jdb-code { background: #08111f; border: 1px solid var(--jdb-line-strong); border-radius: var(--jdb-r-lg); overflow: hidden; box-shadow: var(--jdb-sh-md); }
+.jdb-code { background: var(--jdb-surface-code); border: 1px solid var(--jdb-line-strong); border-radius: var(--jdb-r-lg); overflow: hidden; }
 .jdb-code__bar { display: flex; align-items: center; gap: var(--jdb-s-3); padding: var(--jdb-s-3) var(--jdb-s-4); background: var(--jdb-navy-900); border-bottom: 1px solid var(--jdb-line); }
 .jdb-code__lang { font-family: var(--jdb-font-mono); font-size: var(--jdb-fs-xs); color: var(--jdb-fg-muted); margin-right: auto; }
 .jdb-code__copy {
   display: inline-flex; align-items: center; gap: .4em; background: transparent; border: none; cursor: pointer;
   font-family: var(--jdb-font-sans); font-size: var(--jdb-fs-xs); color: var(--jdb-fg-muted); padding: .25rem .5rem; border-radius: var(--jdb-r-sm);
 }
-.jdb-code__copy:hover { color: #fff; background: rgba(255,255,255,.06); }
+.jdb-code__copy:hover { color: var(--jdb-white); background: var(--jdb-tint); }
 .jdb-code__copy .jdb-icon { width: .85em; height: .85em; }
 .jdb-code pre { margin: 0; padding: var(--jdb-s-5); overflow-x: auto; }
 .jdb-code code { font-family: var(--jdb-font-mono); font-size: .92rem; line-height: 1.7; color: var(--jdb-fg-dim); }
@@ -918,8 +896,8 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
 .jdb-callout__icon { color: var(--_c); flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin-top: .15em; }
 .jdb-callout__title { font-family: var(--jdb-font-sans); font-weight: var(--jdb-fw-semibold); color: var(--jdb-fg); margin-bottom: .3rem; font-size: var(--jdb-fs-sm); }
 .jdb-callout p { margin: 0; font-size: var(--jdb-fs-sm); color: var(--jdb-fg-dim); }
-.jdb-callout--tip  { --_c: var(--jdb-good); --_bg: rgba(79,214,138,.08); }
-.jdb-callout--warn { --_c: var(--jdb-warn); --_bg: rgba(242,184,75,.08); }
+.jdb-callout--tip  { --_c: var(--jdb-good); --_bg: color-mix(in srgb, var(--jdb-good) 8%, transparent); }
+.jdb-callout--warn { --_c: var(--jdb-warn); --_bg: color-mix(in srgb, var(--jdb-warn) 8%, transparent); }
 .jdb-callout--quiet{ --_c: var(--jdb-fg-muted); --_bg: rgba(255,255,255,.03); }
 
 /* --------------------------------------------------------------------------
@@ -927,8 +905,8 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
    -------------------------------------------------------------------------- */
 .jdb-fitcheck { display: grid; gap: var(--jdb-s-5); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
 .jdb-fitcheck__col { border-radius: var(--jdb-r-lg); padding: var(--jdb-s-5); border: 1px solid var(--jdb-line); }
-.jdb-fitcheck__col--use  { background: rgba(79,214,138,.06); border-color: rgba(79,214,138,.25); }
-.jdb-fitcheck__col--avoid{ background: rgba(255,107,107,.06); border-color: rgba(255,107,107,.25); }
+.jdb-fitcheck__col--use  { background: color-mix(in srgb, var(--jdb-good) 6%, transparent); border-color: color-mix(in srgb, var(--jdb-good) 25%, transparent); }
+.jdb-fitcheck__col--avoid{ background: color-mix(in srgb, var(--jdb-bad) 6%, transparent); border-color: color-mix(in srgb, var(--jdb-bad) 25%, transparent); }
 .jdb-fitcheck__head { display: flex; align-items: center; gap: .5em; font-family: var(--jdb-font-sans); font-weight: var(--jdb-fw-semibold); font-size: var(--jdb-fs-sm); margin-bottom: var(--jdb-s-3); }
 .jdb-fitcheck__col--use .jdb-fitcheck__head { color: var(--jdb-good); }
 .jdb-fitcheck__col--avoid .jdb-fitcheck__head { color: var(--jdb-bad); }
@@ -966,8 +944,8 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
   background: var(--jdb-navy-900); border: 1px solid var(--jdb-line-strong); border-radius: var(--jdb-r-md);
   padding: .65rem 1.1rem; min-height: var(--jdb-target); cursor: pointer; transition: all var(--jdb-t-fast);
 }
-.jdb-quiz__option:hover { border-color: var(--jdb-orange-500); color: #fff; }
-.jdb-quiz__option.is-selected { background: var(--jdb-orange-a10); border-color: var(--jdb-orange-500); color: #fff; }
+.jdb-quiz__option:hover { border-color: var(--jdb-orange-500); color: var(--jdb-white); }
+.jdb-quiz__option.is-selected { background: var(--jdb-orange-a10); border-color: var(--jdb-orange-500); color: var(--jdb-white); }
 
 .jdb-quiz__result {
   margin-top: var(--jdb-s-6); padding-top: var(--jdb-s-6); border-top: 1px dashed var(--jdb-line-strong);
@@ -1026,24 +1004,9 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
 .jdb-cta__price strong { color: var(--jdb-orange-400); font-size: var(--jdb-fs-lg); }
 
 /* --------------------------------------------------------------------------
-   33. 404 PAGE  (styled as a terminal stack trace)
-   -------------------------------------------------------------------------- */
-.jdb-404 { padding-block: var(--jdb-s-9); }
-.jdb-404__window { max-width: 46rem; margin-inline: auto; background: #08111f; border: 1px solid var(--jdb-line-strong); border-radius: var(--jdb-r-lg); overflow: hidden; box-shadow: var(--jdb-sh-lg); }
-.jdb-404__bar { display: flex; align-items: center; gap: var(--jdb-s-3); padding: var(--jdb-s-3) var(--jdb-s-4); background: var(--jdb-navy-900); border-bottom: 1px solid var(--jdb-line); }
-.jdb-404__bar span.jdb-404__path { font-family: var(--jdb-font-mono); font-size: var(--jdb-fs-xs); color: var(--jdb-fg-muted); }
-.jdb-404__body { padding: var(--jdb-s-7); font-family: var(--jdb-font-mono); }
-.jdb-404__code { color: var(--jdb-bad); font-size: var(--jdb-fs-sm); margin-bottom: var(--jdb-s-4); }
-.jdb-404__code::before { content: "✗ "; }
-.jdb-404 h1 { font-size: var(--jdb-fs-2xl); margin-bottom: var(--jdb-s-3); }
-.jdb-404__trace { color: var(--jdb-fg-muted); font-size: var(--jdb-fs-sm); line-height: 1.9; margin-bottom: var(--jdb-s-6); }
-.jdb-404__actions { display: flex; gap: var(--jdb-s-3); flex-wrap: wrap; }
-
-
-/* --------------------------------------------------------------------------
    37. ARTICLE PROSE  (blog post body: .jdb-prose.jdb-prose--article)
    -------------------------------------------------------------------------- */
-.jdb-prose--article { font-size: 1.125rem; line-height: 1.75; }
+.jdb-prose--article { font-size: var(--jdb-fs-read); line-height: 1.75; }
 .jdb-prose--article p, .jdb-prose--article li { color: var(--jdb-fg-dim); }
 .jdb-prose--article > p:first-of-type { font-size: var(--jdb-fs-md); line-height: 1.6; color: var(--jdb-fg); }
 /* Each H2 opens a new chapter: more air above it and a hairline to mark the
@@ -1117,7 +1080,7 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
 /* Notifications become quiet callouts: "Decision this supports", "How to read this chart". */
 .jdb-prose .notification {
   margin: var(--jdb-s-5) 0; padding: var(--jdb-s-4) var(--jdb-s-5);
-  background: rgba(255, 255, 255, .03);
+  background: var(--jdb-tint);
   border: 1px solid var(--jdb-line); border-left: 3px solid var(--jdb-orange-500);
   border-radius: var(--jdb-r-md);
 }
@@ -1148,12 +1111,22 @@ a.jdb-tag:hover { background: var(--jdb-orange-a20); color: #fff; }
 @media print {
   .jdb-header, .jdb-statusbar, .jdb-footer__social,
   .jdb-searchpanel, .jdb-quiz__options, .jdb-code__copy, .jdb-toc { display: none !important; }
-  body { background: #fff; color: #111; }
-  .jdb-section { border-color: #ddd; }
+  /* Paper values for the tokens, so every component prints dark on white. */
+  :root {
+    --jdb-navy-950: #fff; --jdb-navy-900: #fff; --jdb-navy-800: #fff; --jdb-navy-700: #fff;
+    --jdb-surface-code: #fff; --jdb-white: #111; --jdb-tint: transparent;
+    --jdb-fg: #111; --jdb-fg-dim: #333; --jdb-fg-muted: #555;
+    --jdb-line: #ddd; --jdb-line-strong: #bbb;
+    --jdb-orange-400: var(--jdb-orange-600);
+    --jdb-hero-wash: none; --jdb-grid-line: transparent;
+  }
+  body { background: #fff !important; color: #111 !important; }
   h1, h2, h3, h4, .jdb-c-heading { color: #111 !important; }
   p, .jdb-fg-dim, .jdb-fg-muted { color: #333 !important; }
-  a { color: var(--jdb-orange-600) !important; text-decoration: underline; }
-  .jdb-service, .jdb-post, .jdb-quote, .jdb-chartcard, .jdb-code { border: 1px solid #ccc !important; background: #fafafa !important; box-shadow: none !important; }
+  a:not(.jdb-btn) { color: var(--jdb-orange-600) !important; text-decoration: underline; }
+  .jdb-btn { color: #111 !important; background: none !important; border-color: #111 !important; }
+  .jdb-logos { filter: brightness(0); }
+  .jdb-post, .jdb-quote, .jdb-chartcard, .jdb-code { border: 1px solid #ccc !important; background: #fafafa !important; box-shadow: none !important; }
 }
 
 }

@@ -16,6 +16,13 @@ interface Props {
   event?: { index: number; label: string };
   /** Label for the last point, e.g. "+65%". */
   valueLabel?: string;
+  /** Small line under `valueLabel`, e.g. "in the 14 weeks after a refresh". `fill` only. */
+  valueNote?: string;
+  /**
+   * `ratio` keeps a fixed shape. `fill` stretches to the parent's height and
+   * width, with no gridlines or margins, for a chart drawn on the page itself.
+   */
+  fit?: 'ratio' | 'fill';
   /** X-axis labels for the first and last point. */
   startLabel?: string;
   endLabel?: string;
@@ -24,19 +31,20 @@ interface Props {
   class?: string;
 }
 
-const { values, label, event, valueLabel, startLabel, endLabel, animate = true, class: className } = Astro.props;
+const { values, label, event, valueLabel, valueNote, fit = 'ratio', startLabel, endLabel, animate = true, class: className } = Astro.props;
 
 // Labels are HTML laid over the SVG (positioned in %), so their text stays a
 // readable size however wide the chart renders.
 const W = 600;
 const H = 280;
-const pad = { top: 44, right: valueLabel ? 64 : 14, bottom: startLabel || endLabel ? 30 : 10, left: 4 };
+const fill = fit === 'fill';
+const pad = fill ? { top: 92, right: 0, bottom: 0, left: 0 } : { top: 44, right: valueLabel ? 64 : 14, bottom: startLabel || endLabel ? 30 : 10, left: 4 };
 const plotW = W - pad.left - pad.right;
 const plotH = H - pad.top - pad.bottom;
 const min = Math.min(...values);
 const max = Math.max(...values);
 const span = max - min || 1;
-const lo = min - span * 0.25;
+const lo = min - span * (fill ? 0.3 : 0.25);
 const hi = max + span * 0.08;
 
 const x = (i: number) => pad.left + (i / (values.length - 1)) * plotW;
@@ -54,18 +62,20 @@ const grid = [0.2, 0.5, 0.8].map((f) => r(pad.top + plotH * f));
 const eventX = r(x(splitAt));
 // Put the event label on whichever side of the marker has more room.
 const eventAnchor = eventX > W * 0.6 ? 'end' : 'start';
+// Where the event marker starts. In `fill` it stays low, clear of the hero text.
+const eventTop = fill ? pad.top + plotH * 0.42 : pad.top - 14;
 const pct = (value: number, of: number) => `${r((value / of) * 100)}%`;
 const id = `trend-${Math.abs([...label].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36)}`;
 ---
 
 <div
-  class:list={['jdb-trend', { 'jdb-trend--animate': animate }, className]}
-  style={`aspect-ratio: ${W} / ${H}`}
+  class:list={['jdb-trend', `jdb-trend--${fit}`, { 'jdb-trend--animate': animate }, className]}
+  style={fill ? undefined : `aspect-ratio: ${W} / ${H}`}
   role="img"
   aria-label={label}
   data-jdb-draw={animate ? '' : undefined}
 >
-  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={fill ? 'none' : undefined} aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={`${id}-area`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" style="stop-color: var(--jdb-orange-500); stop-opacity: .22" />
@@ -73,28 +83,31 @@ const id = `trend-${Math.abs([...label].reduce((h, c) => (h * 31 + c.charCodeAt(
       </linearGradient>
     </defs>
 
-    {grid.map((gy) => <line class="jdb-trend__grid" x1={pad.left} x2={W - pad.right} y1={gy} y2={gy} />)}
-    <line class="jdb-trend__base" x1={pad.left} x2={W - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} />
+    {!fill && grid.map((gy) => <line class="jdb-trend__grid" x1={pad.left} x2={W - pad.right} y1={gy} y2={gy} />)}
+    {!fill && <line class="jdb-trend__base" x1={pad.left} x2={W - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} />}
 
     <path class="jdb-trend__area" d={area} fill={`url(#${id}-area)`} />
 
     {event && (
-      <line class="jdb-trend__event" x1={eventX} x2={eventX} y1={pad.top - 14} y2={pad.top + plotH} />
+      <line class="jdb-trend__event" x1={eventX} x2={eventX} y1={eventTop} y2={pad.top + plotH} />
     )}
 
     {event && <path class="jdb-trend__before" d={before} pathLength="1" />}
     <path class="jdb-trend__after" d={after} pathLength="1" />
 
-    <g class="jdb-trend__end">
+    {!fill && <g class="jdb-trend__end">
       <circle class="jdb-trend__halo" cx={r(x(last))} cy={r(y(values[last]))} r="11" />
       <circle class="jdb-trend__dot" cx={r(x(last))} cy={r(y(values[last]))} r="5.5" />
-    </g>
+    </g>}
   </svg>
+
+  {/* The stretched SVG would squash a circle, so `fill` draws the end point in HTML. */}
+  {fill && <span class="jdb-trend__point" style={`left: ${pct(x(last), W)}; top: ${pct(y(values[last]), H)}`} aria-hidden="true"></span>}
 
   {event && (
     <span
       class:list={['jdb-trend__label', 'jdb-trend__label--event', `jdb-trend__label--${eventAnchor}`]}
-      style={`left: ${pct(eventX, W)}; top: ${pct(pad.top - 14, H)}`}
+      style={`left: ${pct(eventX, W)}; top: ${pct(eventTop, H)}`}
       aria-hidden="true"
     >{event.label}</span>
   )}
@@ -103,7 +116,7 @@ const id = `trend-${Math.abs([...label].reduce((h, c) => (h * 31 + c.charCodeAt(
       class="jdb-trend__label jdb-trend__label--value"
       style={`left: ${pct(x(last), W)}; top: ${pct(y(values[last]), H)}`}
       aria-hidden="true"
-    >{valueLabel}</span>
+    >{valueLabel}{fill && valueNote && <small>{valueNote}</small>}</span>
   )}
   {startLabel && <span class="jdb-trend__label jdb-trend__label--axis" style={`left: ${pct(pad.left, W)}`} aria-hidden="true">{startLabel}</span>}
   {endLabel && <span class="jdb-trend__label jdb-trend__label--axis jdb-trend__label--end" style={`left: ${pct(W - pad.right, W)}`} aria-hidden="true">{endLabel}</span>}
@@ -152,11 +165,19 @@ const id = `trend-${Math.abs([...label].reduce((h, c) => (h * 31 + c.charCodeAt(
   }
 
   /* On narrow charts there's no room right of the last point; put the
-     value above it instead. */
+     value above it instead, clear of the line. */
   @container jdb-trend (max-width: 30rem) {
+    .jdb-trend--ratio .jdb-trend__label--value,
     .jdb-trend__label--value {
-      transform: translate(calc(-100% - .35rem), .35rem);
+      transform: translate(calc(-100% + .5rem), calc(-100% - .5rem));
       font-size: var(--jdb-fs-base);
+    }
+  }
+
+  /* On a phone the rising line needs the room right of the marker. */
+  @container jdb-trend (max-width: 40rem) {
+    .jdb-trend--fill .jdb-trend__label--event {
+      transform: translate(calc(-100% - .5rem), -20%);
     }
   }
 
@@ -166,6 +187,54 @@ const id = `trend-${Math.abs([...label].reduce((h, c) => (h * 31 + c.charCodeAt(
 
   .jdb-trend__label--axis.jdb-trend__label--end {
     transform: translateX(-100%);
+  }
+
+  /* Fill: strokes keep their weight however far the SVG is stretched. */
+  .jdb-trend--fill {
+    height: 100%;
+  }
+
+  .jdb-trend--fill .jdb-trend__label--axis {
+    bottom: var(--jdb-s-2);
+  }
+
+  .jdb-trend--fill svg * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .jdb-trend--fill .jdb-trend__after {
+    stroke-width: 5;
+  }
+
+  .jdb-trend--fill .jdb-trend__before {
+    stroke-width: 3;
+  }
+
+  .jdb-trend__point {
+    position: absolute;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: -.625rem 0 0 -.625rem;
+    border-radius: 50%;
+    background: var(--jdb-orange-500);
+  }
+
+  .jdb-trend--fill .jdb-trend__label--value {
+    display: grid;
+    gap: var(--jdb-s-1);
+    transform: translate(calc(-100% + .625rem), calc(-100% - 1.25rem));
+    font-size: var(--jdb-fs-section);
+    line-height: 1;
+    letter-spacing: var(--jdb-track-display);
+    text-align: right;
+  }
+
+  .jdb-trend__label--value small {
+    font-size: var(--jdb-fs-sm);
+    font-weight: var(--jdb-fw-medium);
+    line-height: var(--jdb-lh-snug);
+    letter-spacing: 0;
+    color: var(--jdb-fg-dim);
   }
 
   .jdb-trend__grid {
@@ -227,6 +296,28 @@ const id = `trend-${Math.abs([...label].reduce((h, c) => (h * 31 + c.charCodeAt(
 
   .jdb-trend--animate .jdb-trend__after {
     animation-delay: 650ms;
+  }
+
+  /* Dash offsets don't survive the stretch, so `fill` wipes the lines in
+     from the left instead. */
+  .jdb-trend--fill.jdb-trend--animate .jdb-trend__before,
+  .jdb-trend--fill.jdb-trend--animate .jdb-trend__after {
+    stroke-dasharray: none;
+    animation: none;
+  }
+
+  .jdb-trend--fill.jdb-trend--animate svg {
+    animation: jdb-trend-wipe 2000ms cubic-bezier(.45, 0, .2, 1) both;
+  }
+
+  .jdb-trend--animate .jdb-trend__point {
+    animation: jdb-trend-pop var(--jdb-dur-slow) var(--jdb-ease) both;
+    animation-delay: 1800ms;
+  }
+
+  @keyframes jdb-trend-wipe {
+    from { clip-path: inset(-1rem 100% -1rem 0); }
+    to { clip-path: inset(-1rem -1rem -1rem 0); }
   }
 
   .jdb-trend--animate .jdb-trend__area,

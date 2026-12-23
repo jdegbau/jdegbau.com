@@ -14,6 +14,7 @@
  * Imported by src/lib/cover-art.mjs. Plain .mjs so the og-cards integration
  * can import it before Astro runs.
  */
+import { brand } from './brand-tokens.mjs';
 
 export const SCENES = {
   browser: 'a page or URL: parameters, redirects, what the address bar shows; optional bookmarks bar',
@@ -29,18 +30,18 @@ export const SCENES = {
 
 // Hex values (not CSS variables) so the same SVG renders inside resvg.
 export const C = {
-  bg: '#0f1f38',
+  bg: brand.navy900,
   deep: '#0b1830',
-  panel: '#152a49',
-  line: '#223a5e',
-  ink: '#33547e',
+  panel: brand.navy800,
+  line: brand.navy700,
+  ink: brand.navy600,
   inkSoft: 'rgba(51,84,126,0.55)',
   inkLight: '#6f8fbf',
-  muted: '#8b97b0',
-  dim: '#aab4c8',
-  fg: '#e8ecf4',
-  accent: '#ff4d00',
-  accentTint: '#ff7a3d',
+  muted: brand.fgMuted,
+  dim: brand.fgDim,
+  fg: brand.fg,
+  accent: brand.orange500,
+  accentTint: brand.orange400,
 };
 
 const W = 1200;

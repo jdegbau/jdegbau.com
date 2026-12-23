@@ -52,7 +52,7 @@ const { label, layout = 'column', class: className } = Astro.props;
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50%;
-    border: 2px solid var(--jdb-orange-500);
+    border: 2px solid var(--jdb-navy-600);
     background: var(--jdb-navy-950);
     color: var(--jdb-fg);
     font-family: var(--jdb-font-sans);
@@ -83,8 +83,8 @@ const { label, layout = 'column', class: className } = Astro.props;
     color: var(--jdb-fg);
   }
 
-  /* Row: steps side by side once each gets ~13rem; the rail runs across
-     from one badge to the next. */
+  /* Row: steps side by side once each gets ~13rem, plotted on an axis. Each
+     step is a tick; the last one, the result, is the orange point. */
   .jdb-steps-wrap--row {
     container: jdb-steps / inline-size;
   }
@@ -94,27 +94,55 @@ const { label, layout = 'column', class: className } = Astro.props;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
       grid-auto-flow: column;
-      gap: var(--jdb-s-6);
+      gap: 0;
+      border-top: 2px solid var(--jdb-navy-600);
     }
 
     .jdb-steps--row > :global(ol > li) {
-      padding: 3.5rem 0 0;
+      padding: var(--jdb-s-7) var(--jdb-s-6) 0 0;
     }
 
-    .jdb-steps--row > :global(ol > li:not(:last-child)::after) {
-      left: 3rem;
-      right: calc(var(--jdb-s-6) * -1 + .75rem);
-      top: calc(1.125rem - 1px);
-      bottom: auto;
+    /* The tick label: a large figure hanging from the axis. */
+    .jdb-steps--row > :global(ol > li::before) {
+      position: static;
+      display: block;
       width: auto;
-      height: 2px;
+      height: auto;
+      margin-bottom: var(--jdb-s-5);
+      border: 0;
+      background: none;
+      font-size: var(--jdb-fs-section);
+      font-weight: var(--jdb-fw-black);
+      line-height: 1;
+      letter-spacing: var(--jdb-track-display);
+    }
+
+    .jdb-steps--row > :global(ol > li::after),
+    .jdb-steps--row > :global(ol > li:not(:last-child)::after) {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: auto;
+      width: 2px;
+      height: var(--jdb-s-4);
+      background: var(--jdb-navy-600);
+    }
+
+    .jdb-steps--row > :global(ol > li:last-child::after) {
+      left: -.625rem;
+      top: calc(-.625rem - 1px);
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background: var(--jdb-orange-500);
     }
 
     .jdb-steps--row > :global(ol > li strong:first-child) {
       display: block;
       margin-bottom: var(--jdb-s-2);
       font-size: var(--jdb-fs-md);
-      line-height: 1.25;
+      line-height: var(--jdb-lh-snug);
     }
   }
 
